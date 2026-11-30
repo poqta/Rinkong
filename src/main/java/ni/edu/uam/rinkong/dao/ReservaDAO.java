@@ -88,6 +88,62 @@ public class ReservaDAO {
         }
     }
 
+    // Lista las reservas aplicando los filtros del reporte.
+    // Cada filtro es opcional: si viene null, no se aplica.
+    public List<Reserva> filtrar(Long idHuesped, Long idHabitacion, String estado,
+                                 LocalDate desde, LocalDate hasta) {
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            StringBuilder jpql = new StringBuilder(
+                    "SELECT r FROM Reserva r " +
+                            "JOIN FETCH r.habitacion h " +
+                            "JOIN FETCH r.huesped g " +
+                            "WHERE 1 = 1");
+
+            if (idHuesped != null) {
+                jpql.append(" AND g.idHuesped = :idHuesped");
+            }
+            if (idHabitacion != null) {
+                jpql.append(" AND h.idHabitacion = :idHabitacion");
+            }
+            if (estado != null && !estado.isBlank()) {
+                jpql.append(" AND r.estado = :estado");
+            }
+            // Rango de fechas: reservas que se cruzan con el período elegido
+            if (desde != null) {
+                jpql.append(" AND r.fechaSalida >= :desde");
+            }
+            if (hasta != null) {
+                jpql.append(" AND r.fechaEntrada <= :hasta");
+            }
+            jpql.append(" ORDER BY r.fechaEntrada, h.numero");
+
+            var query = em.createQuery(jpql.toString(), Reserva.class);
+
+            if (idHuesped != null) {
+                query.setParameter("idHuesped", idHuesped);
+            }
+            if (idHabitacion != null) {
+                query.setParameter("idHabitacion", idHabitacion);
+            }
+            if (estado != null && !estado.isBlank()) {
+                query.setParameter("estado", estado);
+            }
+            if (desde != null) {
+                query.setParameter("desde", desde);
+            }
+            if (hasta != null) {
+                query.setParameter("hasta", hasta);
+            }
+
+            return query.getResultList();
+
+        } finally {
+            em.close();
+        }
+    }
+
     // Busca una reserva por su ID
     public Reserva buscarPorId(Long id) {
         EntityManager em = JPAUtil.getEntityManager();

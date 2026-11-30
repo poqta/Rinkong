@@ -51,13 +51,10 @@
             <Button fx:id="btnReservas" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reservas" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Reservas" >
                 <VBox.margin><Insets top="11.0" /></VBox.margin>
             </Button>
+            <Button fx:id="btnReportes" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Reportes" >
+                <VBox.margin><Insets top="11.0" /></VBox.margin>
+            </Button>
 
-            <Label style="-fx-font-size: 10px; -fx-font-weight: bold;" text="SISTEMA" textFill="#7FA3B3">
-                <VBox.margin>
-                    <Insets bottom="6.0" left="8.0" top="18.0" />
-                </VBox.margin>
-            </Label>
-            <Button fx:id="btnConcurrencia" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Concurrencia" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Concurrencia" />
 
             <Region VBox.vgrow="ALWAYS" />
 

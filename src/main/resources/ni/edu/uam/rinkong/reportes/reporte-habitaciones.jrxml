@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reporte de habitaciones de Rinkong: todas las habitaciones, su estado y el huésped/fechas
+     de su reserva activa. Se llena desde Java con una lista de FilaReporteHabitacion. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="reporte-habitaciones" pageWidth="842" pageHeight="595" orientation="Landscape"
+              columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              whenNoDataType="AllSectionsNoDetail" uuid="8c2f4d61-7a3b-4e2c-b1d9-2f6a9e0c4b72">
+
+	<style name="Fila" mode="Transparent" fontSize="9">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+			<style mode="Opaque" backcolor="#EEF4F7"/>
+		</conditionalStyle>
+	</style>
+
+	<!-- La columna Estado cambia de color según el valor -->
+	<style name="Estado" mode="Transparent" fontSize="9" isBold="true">
+		<conditionalStyle>
+			<conditionExpression><![CDATA["Ocupada".equals($F{estado})]]></conditionExpression>
+			<style forecolor="#C0392B"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA["Disponible".equals($F{estado})]]></conditionExpression>
+			<style forecolor="#2E9E5B"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA["Reservada".equals($F{estado})]]></conditionExpression>
+			<style forecolor="#D08A3C"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA["Mantenimiento".equals($F{estado})]]></conditionExpression>
+			<style forecolor="#64748B"/>
+		</conditionalStyle>
+	</style>
+
+	<parameter name="GENERADO" class="java.lang.String"/>
+	<parameter name="TOTAL_HABITACIONES" class="java.lang.Integer"/>
+	<parameter name="OCUPADAS" class="java.lang.Integer"/>
+	<parameter name="RESERVADAS" class="java.lang.Integer"/>
+	<parameter name="DISPONIBLES" class="java.lang.Integer"/>
+	<parameter name="MANTENIMIENTO" class="java.lang.Integer"/>
+	<parameter name="TOTAL_HUESPEDES" class="java.lang.Integer"/>
+	<parameter name="RESERVAS_ACTIVAS" class="java.lang.Integer"/>
+
+	<field name="habitacion" class="java.lang.String"/>
+	<field name="tipo" class="java.lang.String"/>
+	<field name="precioNoche" class="java.math.BigDecimal"/>
+	<field name="estado" class="java.lang.String"/>
+	<field name="huesped" class="java.lang.String"/>
+	<field name="fechaEntrada" class="java.util.Date"/>
+	<field name="fechaSalida" class="java.util.Date"/>
+
+	<title>
+		<band height="72">
+			<staticText>
+				<reportElement x="0" y="0" width="500" height="30" forecolor="#1E3A4C"/>
+				<textElement verticalAlignment="Middle">
+					<font size="22" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RINKONG]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="30" width="500" height="18" forecolor="#44778B"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Hotel · Reporte de habitaciones]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="502" y="4" width="300" height="16" forecolor="#64748B"/>
+				<textElement textAlignment="Right">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Generado: " + $P{GENERADO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="502" y="22" width="300" height="28" forecolor="#94A3B8"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Todas las habitaciones del hotel. El huésped y las fechas corresponden a reservas confirmadas vigentes.]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="62" width="802" height="1" forecolor="#44778B"/>
+			</line>
+		</band>
+	</title>
+
+	<columnHeader>
+		<band height="24">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="70" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<box leftPadding="4" rightPadding="4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Habitación]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="70" y="0" width="100" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<box leftPadding="4" rightPadding="4"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tipo]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="170" y="0" width="90" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<box leftPadding="4" rightPadding="4"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Precio/noche]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="260" y="0" width="110" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<box leftPadding="4" rightPadding="4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Estado]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="370" y="0" width="232" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<box leftPadding="4" rightPadding="4"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Huésped]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="602" y="0" width="100" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<box leftPadding="4" rightPadding="4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Entrada]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="702" y="0" width="100" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<box leftPadding="4" rightPadding="4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Salida]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+
+	<detail>
+		<band height="20">
+			<!-- Fondo de la fila (sombreado alterno), detrás de las celdas -->
+			<rectangle>
+				<reportElement style="Fila" x="0" y="0" width="802" height="20"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<textField isBlankWhenNull="true">
+				<reportElement style="Fila" x="0" y="0" width="70" height="20"/>
+				<box leftPadding="4" rightPadding="4">
+					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{habitacion}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="Fila" x="70" y="0" width="100" height="20"/>
+				<box leftPadding="4" rightPadding="4">
+					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{tipo}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true" pattern="$ #,##0.00">
+				<reportElement style="Fila" x="170" y="0" width="90" height="20"/>
+				<box leftPadding="4" rightPadding="4">
+					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{precioNoche}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="Estado" x="260" y="0" width="110" height="20"/>
+				<box leftPadding="4" rightPadding="4">
+					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="Fila" x="370" y="0" width="232" height="20"/>
+				<box leftPadding="4" rightPadding="4">
+					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{huesped}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
+				<reportElement style="Fila" x="602" y="0" width="100" height="20"/>
+				<box leftPadding="4" rightPadding="4">
+					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{fechaEntrada}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
+				<reportElement style="Fila" x="702" y="0" width="100" height="20"/>
+				<box leftPadding="4" rightPadding="4">
+					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{fechaSalida}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+
+	<pageFooter>
+		<band height="22">
+			<staticText>
+				<reportElement x="0" y="4" width="400" height="14" forecolor="#94A3B8"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Rinkong · Sistema de reservas · UAM]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="602" y="4" width="160" height="14" forecolor="#94A3B8"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="762" y="4" width="40" height="14" forecolor="#94A3B8"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+
+	<summary>
+		<band height="100">
+			<staticText>
+				<reportElement x="0" y="2" width="400" height="16" forecolor="#1E3A4C"/>
+				<textElement>
+					<font size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Resumen]]></text>
+			</staticText>
+			<frame>
+				<reportElement mode="Opaque" x="0" y="22" width="128" height="52" backcolor="#F1F5F9"/>
+				<box>
+					<leftPen lineWidth="3.0" lineColor="#1E3A4C"/>
+				</box>
+				<staticText>
+					<reportElement x="10" y="6" width="114" height="14" forecolor="#64748B"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[TOTAL HABITACIONES]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="10" y="20" width="114" height="26" forecolor="#1E3A4C"/>
+					<textElement verticalAlignment="Middle">
+						<font size="18" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{TOTAL_HABITACIONES}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement mode="Opaque" x="134" y="22" width="128" height="52" backcolor="#F1F5F9"/>
+				<box>
+					<leftPen lineWidth="3.0" lineColor="#C0392B"/>
+				</box>
+				<staticText>
+					<reportElement x="10" y="6" width="114" height="14" forecolor="#64748B"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[OCUPADAS]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="10" y="20" width="114" height="26" forecolor="#C0392B"/>
+					<textElement verticalAlignment="Middle">
+						<font size="18" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{OCUPADAS}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement mode="Opaque" x="268" y="22" width="128" height="52" backcolor="#F1F5F9"/>
+				<box>
+					<leftPen lineWidth="3.0" lineColor="#D08A3C"/>
+				</box>
+				<staticText>
+					<reportElement x="10" y="6" width="114" height="14" forecolor="#64748B"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[RESERVADAS]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="10" y="20" width="114" height="26" forecolor="#D08A3C"/>
+					<textElement verticalAlignment="Middle">
+						<font size="18" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{RESERVADAS}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement mode="Opaque" x="402" y="22" width="128" height="52" backcolor="#F1F5F9"/>
+				<box>
+					<leftPen lineWidth="3.0" lineColor="#2E9E5B"/>
+				</box>
+				<staticText>
+					<reportElement x="10" y="6" width="114" height="14" forecolor="#64748B"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[DISPONIBLES]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="10" y="20" width="114" height="26" forecolor="#2E9E5B"/>
+					<textElement verticalAlignment="Middle">
+						<font size="18" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{DISPONIBLES}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement mode="Opaque" x="536" y="22" width="128" height="52" backcolor="#F1F5F9"/>
+				<box>
+					<leftPen lineWidth="3.0" lineColor="#64748B"/>
+				</box>
+				<staticText>
+					<reportElement x="10" y="6" width="114" height="14" forecolor="#64748B"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[MANTENIMIENTO]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="10" y="20" width="114" height="26" forecolor="#64748B"/>
+					<textElement verticalAlignment="Middle">
+						<font size="18" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{MANTENIMIENTO}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement mode="Opaque" x="670" y="22" width="128" height="52" backcolor="#F1F5F9"/>
+				<box>
+					<leftPen lineWidth="3.0" lineColor="#44778B"/>
+				</box>
+				<staticText>
+					<reportElement x="10" y="6" width="114" height="14" forecolor="#64748B"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[TOTAL HUÉSPEDES]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="10" y="20" width="114" height="26" forecolor="#44778B"/>
+					<textElement verticalAlignment="Middle">
+						<font size="18" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{TOTAL_HUESPEDES}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<textField>
+				<reportElement x="0" y="80" width="802" height="16" forecolor="#334155"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Reservas confirmadas vigentes: " + $P{RESERVAS_ACTIVAS}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

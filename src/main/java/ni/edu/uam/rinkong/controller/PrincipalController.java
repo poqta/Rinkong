@@ -27,7 +27,7 @@ public class PrincipalController {
     @FXML
     private Button btnReservas;
     @FXML
-    private Button btnConcurrencia;
+    private Button btnReportes;
 
     @FXML
     private Label lblHabitaciones;
@@ -94,14 +94,11 @@ public class PrincipalController {
     }
 
     @FXML
-    public void Concurrencia() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Rinkong");
-        alert.setHeaderText(null);
-        alert.setContentText(
-                "El módulo de concurrencia estará disponible próximamente."
+    public void Reportes() {
+        abrirVentana(
+                "reporte-view.fxml",
+                "Rinkong - Reportes"
         );
-        alert.showAndWait();
     }
 
     private void abrirVentana(String archivoFXML, String titulo) {

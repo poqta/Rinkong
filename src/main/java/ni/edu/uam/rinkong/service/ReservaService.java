@@ -3,6 +3,7 @@ package ni.edu.uam.rinkong.service;
 import ni.edu.uam.rinkong.dao.ReservaDAO;
 import ni.edu.uam.rinkong.model.Reserva;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class ReservaService {
@@ -19,6 +20,16 @@ public class ReservaService {
     // Lista todas las reservas
     public List<Reserva> listar() {
         return dao.listar();
+    }
+
+    // Lista las reservas según los filtros del reporte (todos opcionales)
+    public List<Reserva> filtrar(Long idHuesped, Long idHabitacion, String estado,
+                                 LocalDate desde, LocalDate hasta) {
+        if (desde != null && hasta != null && hasta.isBefore(desde)) {
+            throw new IllegalArgumentException(
+                    "La fecha \"hasta\" no puede ser anterior a la fecha \"desde\"");
+        }
+        return dao.filtrar(idHuesped, idHabitacion, estado, desde, hasta);
     }
 
     // Busca una reserva por su ID
