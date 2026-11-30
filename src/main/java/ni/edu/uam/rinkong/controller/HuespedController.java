@@ -20,7 +20,6 @@ public class HuespedController {
     private TextField txtCorreo;
     @FXML
     private TextField txtDocumento;
-
     @FXML
     private TableView<Huesped> tablaHuespedes;
     @FXML
@@ -35,7 +34,6 @@ public class HuespedController {
     private TableColumn<Huesped, String> colCorreo;
     @FXML
     private TableColumn<Huesped, String> colDocumento;
-
     @FXML
     private Button btnGuardar;
     @FXML
@@ -47,12 +45,14 @@ public class HuespedController {
     @FXML
     private Label lblMensaje;
 
+    // Permite utilizar los métodos de HuespedService
     private final HuespedService servicio = new HuespedService();
     private final ObservableList<Huesped> huespedes =
             FXCollections.observableArrayList();
 
     private Huesped seleccionado;
 
+    // Configura las columnas y carga los huéspedes al abrir la ventana
     @FXML
     public void initialize() {
         colId.setCellValueFactory(
@@ -68,6 +68,7 @@ public class HuespedController {
         colDocumento.setCellValueFactory(
                 new PropertyValueFactory<>("documento"));
 
+        // Detecta cuando seleccionamos un huésped de la tabla
         tablaHuespedes.setItems(huespedes);
         tablaHuespedes.getSelectionModel().selectedItemProperty()
                 .addListener((obs, anterior, actual) -> seleccionar(actual));
@@ -75,6 +76,7 @@ public class HuespedController {
         cargarHuespedes();
     }
 
+    // Guarda un nuevo huésped y actualiza la tabla
     @FXML
     public void Guardar() {
         try {
@@ -89,6 +91,7 @@ public class HuespedController {
         }
     }
 
+    // Actualiza los datos del huésped seleccionado conservando su ID
     @FXML
     public void Actualizar() {
         if (seleccionado == null) {
@@ -111,6 +114,7 @@ public class HuespedController {
         }
     }
 
+    // Elimina el huésped seleccionado mediante el Service
     @FXML
     public void Eliminar() {
         if (seleccionado == null) {
@@ -135,6 +139,7 @@ public class HuespedController {
         limpiarFormulario();
     }
 
+    // Consulta los huéspedes registrados y actualiza la lista
     private void cargarHuespedes() {
         try {
             huespedes.setAll(servicio.listar());
@@ -144,6 +149,7 @@ public class HuespedController {
         }
     }
 
+    // Obtiene los datos del formulario y crea un objeto Huesped
     private Huesped leerFormulario() {
         return new Huesped(
                 txtNombre.getText().trim(),
@@ -154,6 +160,7 @@ public class HuespedController {
         );
     }
 
+    // Coloca en el formulario los datos del huésped seleccionado
     private void seleccionar(Huesped huesped) {
         seleccionado = huesped;
 
@@ -166,6 +173,7 @@ public class HuespedController {
         txtDocumento.setText(huesped.getDocumento());
     }
 
+    // Limpia los campos y elimina la selección de la tabla
     private void limpiarFormulario() {
         seleccionado = null;
         tablaHuespedes.getSelectionModel().clearSelection();
@@ -183,6 +191,7 @@ public class HuespedController {
         lblMensaje.setText(mensaje);
     }
 
+    // Muestra los errores en una alerta y en la ventana
     private void mostrarError(RuntimeException e) {
         String mensaje = e.getMessage() != null
                 ? e.getMessage()

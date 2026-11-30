@@ -14,11 +14,11 @@ public class PrincipalApplication extends Application {
     @Override
     public void start(Stage stage) {
 
-        // 1) Pantalla de bienvenida animada
+        // Pantalla de bienvenida animada
         SplashScreen splash = new SplashScreen();
         splash.mostrar(() -> abrirPrincipal(stage));
 
-        // 2) Mientras corre la animación, se conecta a PostgreSQL en segundo plano
+        // Mientras corre la animación, se conecta a PostgreSQL en segundo plano
         Task<Void> conexion = new Task<>() {
             @Override
             protected Void call() {

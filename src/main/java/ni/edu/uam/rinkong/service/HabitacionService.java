@@ -8,23 +8,28 @@ import java.util.List;
 
 public class HabitacionService {
 
+    // Permite utilizar los métodos de HabitacionDAO
     private final HabitacionDAO dao = new HabitacionDAO();
 
+    // Valida los datos antes de guardar una nueva habitación
     public Habitacion guardar(Habitacion habitacion) {
         validar(habitacion);
         dao.guardar(habitacion);
         return habitacion;
     }
 
+    // Obtiene la lista de habitaciones registradas
     public List<Habitacion> listar() {
         return dao.listar();
     }
 
+    // Busca una habitación después de validar su ID
     public Habitacion buscarPorId(Long id) {
         validarId(id);
         return dao.buscarPorId(id);
     }
 
+    // Valida los datos y el ID antes de actualizar una habitación
     public Habitacion actualizar(Habitacion habitacion) {
         validar(habitacion);
         validarId(habitacion.getIdHabitacion());
@@ -32,11 +37,13 @@ public class HabitacionService {
         return habitacion;
     }
 
+    // Valida el ID antes de eliminar una habitación
     public void eliminar(Long id) {
         validarId(id);
         dao.eliminar(id);
     }
 
+    // Comprueba que los campos obligatorios tengan valores válidos
     private void validar(Habitacion habitacion) {
         if (habitacion == null) {
             throw new IllegalArgumentException("La habitación no puede ser nula");
@@ -47,6 +54,8 @@ public class HabitacionService {
         if (habitacion.getTipo() == null || habitacion.getTipo().isBlank()) {
             throw new IllegalArgumentException("El tipo de habitación es obligatorio");
         }
+
+        // El precio debe ser mayor que cero
         if (habitacion.getPrecioNoche() == null || habitacion.getPrecioNoche().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("El precio por noche debe ser mayor que cero");
         }
@@ -55,6 +64,7 @@ public class HabitacionService {
         }
     }
 
+    // Verifica que el identificador sea válido antes de consultar el DAO
     private void validarId(Long id) {
         if (id == null || id <= 0) {
             throw new IllegalArgumentException("El identificador de habitación no es válido");

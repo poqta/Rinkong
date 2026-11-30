@@ -15,17 +15,20 @@ public class HabitacionDAO {
         EntityTransaction tx = em.getTransaction();
 
         try {
+            // Inicia una transacción para guardar los cambios en la base de datos
             tx.begin();
             em.persist(habitacion);
             tx.commit();
 
         } catch (RuntimeException e) {
+            // Revierte los cambios si ocurre un error durante la transacción
             if (tx.isActive()) {
                 tx.rollback();
             }
             throw e;
 
         } finally {
+            // Cierra el EntityManager para liberar recursos
             em.close();
         }
     }
@@ -64,6 +67,7 @@ public class HabitacionDAO {
 
         try {
             tx.begin();
+            // Sincroniza los datos de la habitación con la base de datos
             em.merge(habitacion);
             tx.commit();
 

@@ -1,3 +1,4 @@
+
 package ni.edu.uam.rinkong.dao;
 
 import jakarta.persistence.EntityManager;
@@ -15,17 +16,20 @@ public class HuespedDAO {
         EntityTransaction tx = em.getTransaction();
 
         try {
+            // Inicia una transacción para guardar los cambios en la base de datos
             tx.begin();
             em.persist(huesped);
             tx.commit();
 
         } catch (RuntimeException e) {
+            // Revierte los cambios si ocurre un error durante la transacción
             if (tx.isActive()) {
                 tx.rollback();
             }
             throw e;
 
         } finally {
+            // Cierra el EntityManager para liberar recursos
             em.close();
         }
     }
@@ -64,6 +68,7 @@ public class HuespedDAO {
 
         try {
             tx.begin();
+            // Sincroniza los datos del huésped con la base de datos
             em.merge(huesped);
             tx.commit();
 

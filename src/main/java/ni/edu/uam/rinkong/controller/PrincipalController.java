@@ -30,7 +30,6 @@ public class PrincipalController {
     private Button btnReportes;
     @FXML
     private Button btnOfertas;
-
     @FXML
     private Label lblHabitaciones;
     @FXML
@@ -38,10 +37,12 @@ public class PrincipalController {
     @FXML
     private Label lblReservas;
 
+    // Permiten utilizar los métodos de los Service para consultar la información
     private final HabitacionService habitacionService = new HabitacionService();
     private final HuespedService huespedService = new HuespedService();
     private final ReservaService reservaService = new ReservaService();
 
+    // Carga las estadísticas al abrir el panel principal
     @FXML
     public void initialize() {
         cargarEstadisticas();
@@ -53,10 +54,12 @@ public class PrincipalController {
             int totalHabitaciones = habitacionService.listar().size();
             int totalHuespedes = huespedService.listar().size();
 
+            // Cuenta únicamente las reservas que tienen estado Confirmada
             long totalReservas = reservaService.listar().stream()
                     .filter(r -> "Confirmada".equals(r.getEstado()))
                     .count();
 
+            // Actualiza los contadores que aparecen en el panel principal
             lblHabitaciones.setText(String.valueOf(totalHabitaciones));
             lblHuespedes.setText(String.valueOf(totalHuespedes));
             lblReservas.setText(String.valueOf(totalReservas));
@@ -66,11 +69,13 @@ public class PrincipalController {
         }
     }
 
+    // Actualiza las estadísticas al presionar Inicio
     @FXML
     public void Inicio() {
         cargarEstadisticas();
     }
 
+    // Abre las diferentes ventanas desde el menú principal
     @FXML
     public void Habitaciones() {
         abrirVentana(
@@ -111,14 +116,17 @@ public class PrincipalController {
         );
     }
 
+    // Carga el archivo FXML y lo muestra en una nueva ventana
     private void abrirVentana(String archivoFXML, String titulo) {
         try {
             FXMLLoader loader = new FXMLLoader(
                     PrincipalApplication.class.getResource(archivoFXML)
             );
 
+            // Carga los elementos de la interfaz definidos en el FXML
             Parent root = loader.load();
 
+            // Crea la ventana y establece su título y contenido
             Stage ventana = new Stage();
             ventana.setTitle(titulo);
             ventana.setScene(new Scene(root));
@@ -137,6 +145,7 @@ public class PrincipalController {
         }
     }
 
+    // Muestra una alerta cuando ocurre un error al cargar una ventana
     private void mostrarError(String mensaje) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Error");

@@ -47,21 +47,25 @@ public class ReporteReservaService {
             throw new IllegalArgumentException("Seleccione dónde guardar el reporte");
         }
 
+        // Convierte cada reserva en una fila con los datos necesarios para el PDF
         List<FilaReporteReserva> filas = reservas.stream()
                 .map(FilaReporteReserva::new)
                 .toList();
 
+        // Calcula el ingreso total sin incluir las reservas canceladas
         BigDecimal ingresoTotal = filas.stream()
                 .filter(f -> !"Cancelada".equals(f.getEstado()))
                 .map(FilaReporteReserva::getTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        // Prepara los parámetros que se mostrarán en el encabezado y resumen
         Map<String, Object> parametros = new HashMap<>();
         parametros.put("FILTROS", descripcion == null || descripcion.isBlank() ? "Todas las reservas" : descripcion);
         parametros.put("GENERADO", FECHA_HORA.format(LocalDateTime.now()));
         parametros.put("INGRESO_TOTAL", ingresoTotal);
 
         try {
+            // Llena la plantilla con los parámetros y las filas de reservas
             JasperPrint impresion = JasperFillManager.fillReport(
                     plantilla(), parametros, new JRBeanCollectionDataSource(filas));
 
@@ -69,6 +73,8 @@ public class ReporteReservaService {
             if (carpeta != null) {
                 Files.createDirectories(carpeta);
             }
+
+            // Exporta el reporte generado a un archivo PDF
             JasperExportManager.exportReportToPdfFile(impresion, destino.toString());
             return destino;
 
@@ -77,6 +83,7 @@ public class ReporteReservaService {
         }
     }
 
+    // Carga y compila la plantilla JRXML solamente cuando sea necesario
     private JasperReport plantilla() throws JRException {
         if (plantillaCompilada == null) {
             try (InputStream jrxml = ReporteReservaService.class.getResourceAsStream(PLANTILLA)) {

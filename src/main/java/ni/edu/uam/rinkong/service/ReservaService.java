@@ -8,6 +8,7 @@ import java.util.List;
 
 public class ReservaService {
 
+    // Permite utilizar los métodos de ReservaDAO
     private final ReservaDAO dao = new ReservaDAO();
 
     // Guarda una reserva
@@ -25,6 +26,8 @@ public class ReservaService {
     // Lista las reservas según los filtros del reporte (todos opcionales)
     public List<Reserva> filtrar(Long idHuesped, Long idHabitacion, String estado,
                                  LocalDate desde, LocalDate hasta) {
+
+        // Verifica que el rango de fechas seleccionado sea válido
         if (desde != null && hasta != null && hasta.isBefore(desde)) {
             throw new IllegalArgumentException(
                     "La fecha \"hasta\" no puede ser anterior a la fecha \"desde\"");
@@ -43,6 +46,7 @@ public class ReservaService {
         validar(reserva);
         validarId(reserva.getIdReserva());
 
+        // El DAO verifica que no existan conflictos con otras reservas
         dao.actualizarSeguro(reserva);
         return reserva;
     }
@@ -91,6 +95,7 @@ public class ReservaService {
                     "Las fechas de entrada y salida son obligatorias");
         }
 
+        // Evita reservas con fechas invertidas o con entrada y salida el mismo día
         if (!reserva.getFechaSalida().isAfter(
                 reserva.getFechaEntrada())) {
             throw new IllegalArgumentException(

@@ -37,12 +37,15 @@ public class OfertaService {
     private final String url;
     private final String anonKey;
 
+    // Cliente HTTP que se utiliza para comunicarse con Supabase
     private final HttpClient cliente = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(8))
             .build();
 
+    // Permite convertir objetos Java a JSON y leer respuestas JSON
     private final ObjectMapper json = new ObjectMapper();
 
+    // Carga la configuración de Supabase desde el archivo de propiedades
     public OfertaService() {
         Properties config = new Properties();
         try (InputStream entrada = OfertaService.class.getResourceAsStream("/supabase.properties")) {
@@ -80,6 +83,8 @@ public class OfertaService {
         if (habitacionNumero == null || entrada == null || salida == null || !salida.isAfter(entrada)) {
             return Optional.empty();
         }
+
+        // Construye la consulta con la habitación, las fechas y el mayor descuento
         String consulta = "?select=" + CAMPOS
                 + "&habitacion_numero=eq." + codificar(habitacionNumero)
                 + "&activa=eq.true"
@@ -96,6 +101,7 @@ public class OfertaService {
     public Oferta crear(Oferta oferta) {
         validar(oferta);
 
+        // Construye el JSON con los datos de la oferta
         ObjectNode cuerpo = json.createObjectNode();
         cuerpo.put("habitacion_numero", oferta.habitacionNumero());
         cuerpo.put("titulo", oferta.titulo().strip());
@@ -103,6 +109,7 @@ public class OfertaService {
         cuerpo.put("vigente_desde", oferta.vigenteDesde().toString());
         cuerpo.put("vigente_hasta", oferta.vigenteHasta().toString());
 
+        // Prepara la petición POST para enviar la oferta a Supabase
         HttpRequest peticion = base(URI.create(url + RECURSO + "?select=" + CAMPOS))
                 .header("Content-Type", "application/json")
                 .header("Prefer", "return=representation")   // que Supabase devuelva la fila creada
@@ -110,6 +117,8 @@ public class OfertaService {
                 .build();
 
         HttpResponse<String> respuesta = enviar(peticion);
+
+        // Verifica que Supabase responda con el código 201 (creado)
         if (respuesta.statusCode() != 201) {
             throw new IllegalStateException("Supabase no guardó la oferta (error "
                     + respuesta.statusCode() + "): " + mensajeDeError(respuesta.body()));
@@ -120,6 +129,7 @@ public class OfertaService {
 
     // ================================================================ AUXILIARES
 
+    // Valida los datos antes de enviar una oferta al servicio web
     private void validar(Oferta oferta) {
         if (oferta == null) {
             throw new IllegalArgumentException("La oferta no puede ser nula");
@@ -144,6 +154,7 @@ public class OfertaService {
         }
     }
 
+    // Realiza la petición GET y devuelve la respuesta JSON
     private String get(String consulta) {
         HttpRequest peticion = base(URI.create(url + RECURSO + consulta)).GET().build();
         HttpResponse<String> respuesta = enviar(peticion);
@@ -154,6 +165,7 @@ public class OfertaService {
         return respuesta.body();
     }
 
+    // Configura los encabezados y el tiempo máximo de cada petición HTTP
     private HttpRequest.Builder base(URI uri) {
         return HttpRequest.newBuilder(uri)
                 .timeout(Duration.ofSeconds(10))
@@ -162,6 +174,7 @@ public class OfertaService {
                 .header("Accept", "application/json");
     }
 
+    // Envía la petición HTTP y maneja los errores de conexión
     private HttpResponse<String> enviar(HttpRequest peticion) {
         try {
             return cliente.send(peticion, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -206,6 +219,7 @@ public class OfertaService {
         }
     }
 
+    // Codifica el número de habitación para incluirlo correctamente en la URL
     private static String codificar(String valor) {
         return URLEncoder.encode(valor, StandardCharsets.UTF_8);
     }

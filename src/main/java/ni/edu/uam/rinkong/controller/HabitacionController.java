@@ -18,26 +18,43 @@ import java.math.BigDecimal;
 
 public class HabitacionController {
 
-    @FXML private TextField txtNumero;
-    @FXML private TextField txtTipo;
-    @FXML private TextField txtPrecio;
-    @FXML private ComboBox<String> cbEstado;
-    @FXML private TableView<Habitacion> tablaHabitaciones;
-    @FXML private TableColumn<Habitacion, Long> colId;
-    @FXML private TableColumn<Habitacion, String> colNumero;
-    @FXML private TableColumn<Habitacion, String> colTipo;
-    @FXML private TableColumn<Habitacion, BigDecimal> colPrecio;
-    @FXML private TableColumn<Habitacion, String> colEstado;
-    @FXML private Button btnGuardar;
-    @FXML private Button btnActualizar;
-    @FXML private Button btnEliminar;
-    @FXML private Button btnLimpiar;
-    @FXML private Label lblMensaje;
+    @FXML
+    private TextField txtNumero;
+    @FXML
+    private TextField txtTipo;
+    @FXML
+    private TextField txtPrecio;
+    @FXML
+    private ComboBox<String> cbEstado;
+    @FXML
+    private TableView<Habitacion> tablaHabitaciones;
+    @FXML
+    private TableColumn<Habitacion, Long> colId;
+    @FXML
+    private TableColumn<Habitacion, String> colNumero;
+    @FXML
+    private TableColumn<Habitacion, String> colTipo;
+    @FXML
+    private TableColumn<Habitacion, BigDecimal> colPrecio;
+    @FXML
+    private TableColumn<Habitacion, String> colEstado;
+    @FXML
+    private Button btnGuardar;
+    @FXML
+    private Button btnActualizar;
+    @FXML
+    private Button btnEliminar;
+    @FXML
+    private Button btnLimpiar;
+    @FXML
+    private Label lblMensaje;
 
+    // Permite utilizar los métodos de HabitacionService
     private final HabitacionService servicio = new HabitacionService();
     private final ObservableList<Habitacion> habitaciones = FXCollections.observableArrayList();
     private Habitacion seleccionada;
 
+    // Configura la tabla y carga las habitaciones al abrir la ventana
     @FXML
     public void initialize() {
         if (colId != null) colId.setCellValueFactory(new PropertyValueFactory<>("idHabitacion"));
@@ -46,9 +63,12 @@ public class HabitacionController {
         if (colPrecio != null) colPrecio.setCellValueFactory(new PropertyValueFactory<>("precioNoche"));
         if (colEstado != null) colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
 
+        // Agrega los estados disponibles al ComboBox
         if (cbEstado != null) {
             cbEstado.setItems(FXCollections.observableArrayList("Disponible", "Ocupada", "Mantenimiento"));
         }
+
+        // Detecta cuando seleccionamos una habitación de la tabla
         if (tablaHabitaciones != null) {
             tablaHabitaciones.setItems(habitaciones);
             tablaHabitaciones.getSelectionModel().selectedItemProperty()
@@ -57,6 +77,7 @@ public class HabitacionController {
         cargarHabitaciones();
     }
 
+    // Guarda una nueva habitación y actualiza la tabla
     @FXML
     public void Guardar() {
         try {
@@ -70,6 +91,7 @@ public class HabitacionController {
         }
     }
 
+    // Actualiza la habitación seleccionada conservando su ID
     @FXML
     public void Actualizar() {
         if (seleccionada == null) {
@@ -88,6 +110,7 @@ public class HabitacionController {
         }
     }
 
+    // Elimina la habitación seleccionada de la base de datos
     @FXML
     public void Eliminar() {
         if (seleccionada == null) {
@@ -109,6 +132,7 @@ public class HabitacionController {
         limpiarFormulario();
     }
 
+    // Consulta las habitaciones mediante el Service y actualiza la lista
     private void cargarHabitaciones() {
         try {
             habitaciones.setAll(servicio.listar());
@@ -117,11 +141,13 @@ public class HabitacionController {
         }
     }
 
+    // Obtiene los datos ingresados y crea un objeto Habitacion
     private Habitacion leerFormulario() {
         if (txtNumero == null || txtTipo == null || txtPrecio == null) {
             throw new IllegalArgumentException("Los controles del formulario no están disponibles");
         }
 
+        // Convierte el precio a BigDecimal para manejar valores decimales
         BigDecimal precio;
         try {
             precio = new BigDecimal(txtPrecio.getText().trim().replace(',', '.'));
@@ -133,6 +159,7 @@ public class HabitacionController {
         return new Habitacion(txtNumero.getText().trim(), txtTipo.getText().trim(), precio, estado);
     }
 
+    // Coloca en el formulario los datos de la fila seleccionada
     private void seleccionar(Habitacion habitacion) {
         seleccionada = habitacion;
         if (habitacion == null) return;
@@ -142,6 +169,7 @@ public class HabitacionController {
         if (cbEstado != null) cbEstado.setValue(habitacion.getEstado());
     }
 
+    // Limpia los campos y elimina la selección de la tabla
     private void limpiarFormulario() {
         seleccionada = null;
         if (tablaHabitaciones != null) tablaHabitaciones.getSelectionModel().clearSelection();
@@ -156,6 +184,7 @@ public class HabitacionController {
         if (lblMensaje != null) lblMensaje.setText(mensaje);
     }
 
+    // Muestra los errores en una alerta y en el mensaje de la ventana
     private void mostrarError(RuntimeException excepcion) {
         String mensaje = excepcion.getMessage() != null ? excepcion.getMessage() : "Ocurrió un error inesperado";
         if (lblMensaje != null) lblMensaje.setText(mensaje);

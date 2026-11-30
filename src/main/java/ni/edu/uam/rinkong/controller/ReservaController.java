@@ -36,7 +36,6 @@ public class ReservaController {
     private DatePicker dpFechaSalida;
     @FXML
     private ComboBox<String> cmbEstado;
-
     @FXML
     private TableView<Reserva> tablaReservas;
     @FXML
@@ -51,7 +50,6 @@ public class ReservaController {
     private TableColumn<Reserva, LocalDate> colFechaSalida;
     @FXML
     private TableColumn<Reserva, String> colEstado;
-
     @FXML
     private Button btnGuardar;
     @FXML
@@ -67,6 +65,7 @@ public class ReservaController {
     @FXML
     private Label lblCuenta;
 
+    // Permite usar los métodos de los Service para trabajar con reservas, habitaciones y huéspedes
     private final ReservaService servicio = new ReservaService();
     private final HabitacionService habitacionService = new HabitacionService();
     private final HuespedService huespedService = new HuespedService();
@@ -81,6 +80,7 @@ public class ReservaController {
     // Para ignorar respuestas viejas si el usuario cambia rápido de habitación o fechas
     private int consultaActual = 0;
 
+    // Configura las columnas, los ComboBox y carga los registros al abrir la ventana
     @FXML
     public void initialize() {
 
@@ -116,6 +116,7 @@ public class ReservaController {
 
         tablaReservas.setItems(reservas);
 
+        // Al seleccionar una fila, coloca sus datos en el formulario
         tablaReservas.getSelectionModel().selectedItemProperty()
                 .addListener((obs, anterior, actual) -> seleccionar(actual));
 
@@ -152,6 +153,7 @@ public class ReservaController {
             return;
         }
 
+        // Calcula las noches y el subtotal antes de aplicar posibles ofertas
         long noches = ChronoUnit.DAYS.between(entrada, salida);
         BigDecimal precio = habitacion.getPrecioNoche();
         BigDecimal subtotal = precio.multiply(BigDecimal.valueOf(noches));
@@ -166,6 +168,7 @@ public class ReservaController {
 
         lblCuenta.setText(base + "\nBuscando ofertas en Supabase...");
 
+        // Consulta Supabase en segundo plano para no detener la interfaz
         Task<Optional<Oferta>> tarea = new Task<>() {
             @Override
             protected Optional<Oferta> call() {
@@ -173,6 +176,7 @@ public class ReservaController {
             }
         };
         tarea.setOnSucceeded(e -> {
+            // Evita mostrar resultados de una consulta anterior
             if (miConsulta != consultaActual) return;   // ya cambiaron los datos
             Optional<Oferta> oferta = tarea.getValue();
             if (oferta.isEmpty()) {
@@ -181,6 +185,7 @@ public class ReservaController {
                 return;
             }
             Oferta o = oferta.get();
+            // Calcula el descuento y el total final con dos decimales
             BigDecimal descuento = subtotal.multiply(BigDecimal.valueOf(o.descuento()))
                     .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
             BigDecimal total = subtotal.subtract(descuento).setScale(2, RoundingMode.HALF_UP);
@@ -194,11 +199,13 @@ public class ReservaController {
                     + "\nTOTAL A PAGAR: $" + subtotal.setScale(2, RoundingMode.HALF_UP));
         });
 
+        // Ejecuta la consulta web en un hilo independiente
         Thread hilo = new Thread(tarea, "supabase-cuenta");
         hilo.setDaemon(true);
         hilo.start();
     }
 
+    // Define cómo se muestran las habitaciones y los huéspedes en las listas
     private void configurarCombos() {
 
         cmbHabitacion.setConverter(new StringConverter<>() {
@@ -234,6 +241,7 @@ public class ReservaController {
         });
     }
 
+    // Consulta los registros de PostgreSQL y actualiza los controles
     private void cargarDatos() {
         try {
             cmbHabitacion.setItems(FXCollections.observableArrayList(
@@ -251,6 +259,7 @@ public class ReservaController {
         }
     }
 
+    // Lee el formulario y solicita guardar una nueva reserva
     @FXML
     public void Guardar() {
         try {
@@ -273,6 +282,7 @@ public class ReservaController {
         }
     }
 
+    // Actualiza la reserva seleccionada conservando su identificador
     @FXML
     public void Actualizar() {
 
@@ -299,6 +309,7 @@ public class ReservaController {
         }
     }
 
+    // Cambia el estado de una reserva confirmada a Cancelada
     @FXML
     public void Cancelar() {
 
@@ -357,6 +368,7 @@ public class ReservaController {
         limpiarFormulario();
     }
 
+    // Obtiene los datos del formulario y verifica que las fechas sean válidas
     private Reserva leerFormulario() {
 
         Habitacion habitacion = cmbHabitacion.getValue();
@@ -387,6 +399,7 @@ public class ReservaController {
         return new Reserva(habitacion, huesped, entrada, salida);
     }
 
+    // Muestra en el formulario la reserva seleccionada en la tabla
     private void seleccionar(Reserva reserva) {
 
         seleccionada = reserva;
@@ -402,6 +415,7 @@ public class ReservaController {
         cmbEstado.setValue(reserva.getEstado());
     }
 
+    // Limpia los campos y quita la selección actual
     private void limpiarFormulario() {
 
         seleccionada = null;
@@ -423,6 +437,7 @@ public class ReservaController {
         lblMensaje.setText(mensaje);
     }
 
+    // Muestra los errores mediante una alerta y un mensaje en la ventana
     private void mostrarError(RuntimeException e) {
 
         String mensaje = e.getMessage() != null

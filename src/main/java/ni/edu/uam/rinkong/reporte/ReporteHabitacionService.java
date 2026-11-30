@@ -1,3 +1,4 @@
+
 package ni.edu.uam.rinkong.reporte;
 
 import net.sf.jasperreports.engine.JRException;
@@ -38,6 +39,7 @@ public class ReporteHabitacionService {
     private static final String PLANTILLA = "/ni/edu/uam/rinkong/reportes/reporte-habitaciones.jrxml";
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+    // Guarda la plantilla compilada para reutilizarla
     private JasperReport plantillaCompilada;
 
     /**
@@ -63,6 +65,7 @@ public class ReporteHabitacionService {
         int mantenimiento = 0;
         int reservasActivas = 0;
 
+        // Ordena las habitaciones por número antes de generar el reporte
         List<Habitacion> ordenadas = new ArrayList<>(habitaciones);
         ordenadas.sort(Comparator.comparing(Habitacion::getNumero));
 
@@ -75,6 +78,7 @@ public class ReporteHabitacionService {
                     .toList();
             reservasActivas += activas.size();
 
+            // Comprueba si la habitación está ocupada actualmente
             boolean ocupadaHoy = "Ocupada".equals(habitacion.getEstado())
                     || activas.stream().anyMatch(r -> !r.getFechaEntrada().isAfter(hoy));
 
@@ -94,6 +98,7 @@ public class ReporteHabitacionService {
                 disponibles++;
             }
 
+            // Agrega una fila por habitación o por cada reserva activa
             if (activas.isEmpty()) {
                 filas.add(new FilaReporteHabitacion(habitacion, null, estadoHabitacion));
             } else {
@@ -112,6 +117,7 @@ public class ReporteHabitacionService {
             }
         }
 
+        // Envía a JasperReports los datos que aparecen en el resumen del PDF
         Map<String, Object> parametros = new HashMap<>();
         parametros.put("GENERADO", FECHA_HORA.format(LocalDateTime.now()));
         parametros.put("TOTAL_HABITACIONES", ordenadas.size());
@@ -123,6 +129,7 @@ public class ReporteHabitacionService {
         parametros.put("RESERVAS_ACTIVAS", reservasActivas);
 
         try {
+            // Llena la plantilla con los parámetros y la lista de habitaciones
             JasperPrint impresion = JasperFillManager.fillReport(
                     plantilla(), parametros, new JRBeanCollectionDataSource(filas));
 
@@ -130,6 +137,8 @@ public class ReporteHabitacionService {
             if (carpeta != null) {
                 Files.createDirectories(carpeta);
             }
+
+            // Exporta el reporte generado a un archivo PDF
             JasperExportManager.exportReportToPdfFile(impresion, destino.toString());
             return destino;
 
@@ -138,6 +147,7 @@ public class ReporteHabitacionService {
         }
     }
 
+    // Carga y compila el archivo JRXML solamente cuando sea necesario
     private JasperReport plantilla() throws JRException {
         if (plantillaCompilada == null) {
             try (InputStream jrxml = ReporteHabitacionService.class.getResourceAsStream(PLANTILLA)) {
