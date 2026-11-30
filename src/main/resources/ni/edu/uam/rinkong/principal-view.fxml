@@ -54,6 +54,9 @@
             <Button fx:id="btnReportes" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Reportes" >
                 <VBox.margin><Insets top="11.0" /></VBox.margin>
             </Button>
+            <Button fx:id="btnOfertas" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Ofertas" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Ofertas" >
+                <VBox.margin><Insets top="11.0" /></VBox.margin>
+            </Button>
 
 
             <Region VBox.vgrow="ALWAYS" />

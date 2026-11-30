@@ -28,6 +28,8 @@ public class PrincipalController {
     private Button btnReservas;
     @FXML
     private Button btnReportes;
+    @FXML
+    private Button btnOfertas;
 
     @FXML
     private Label lblHabitaciones;
@@ -98,6 +100,14 @@ public class PrincipalController {
         abrirVentana(
                 "reporte-view.fxml",
                 "Rinkong - Reportes"
+        );
+    }
+
+    @FXML
+    public void Ofertas() {
+        abrirVentana(
+                "oferta-view.fxml",
+                "Rinkong - Ofertas (Supabase)"
         );
     }
 

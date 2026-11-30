@@ -46,3 +46,5 @@ out/
 # Archivos de configuracion local
 .env
 *.log
+### Credenciales locales (cada uno pone las suyas) ###
+src/main/resources/supabase.properties

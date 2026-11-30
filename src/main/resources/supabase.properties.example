@@ -1,0 +1,16 @@
+# =====================================================================
+#  Conexión al servicio web de Supabase (tabla "ofertas")
+#
+#  CADA INTEGRANTE USA SU PROPIO PROYECTO DE SUPABASE:
+#   1. En supabase.com cree un proyecto y ejecute en el SQL Editor el script
+#      src/main/java/ni/edu/uam/rinkong/database/Supabase_ofertas.sql
+#   2. COPIE este archivo en la misma carpeta con el nombre:  supabase.properties
+#      (en IntelliJ: clic derecho -> Copy -> Paste y cambiar el nombre)
+#   3. Ponga abajo SU Project URL y SU clave "anon public"
+#      (Supabase -> Project Settings -> API, o el botón "Connect").
+#
+#  supabase.properties está en el .gitignore: sus claves NO se suben a GitHub.
+#  Nunca ponga aquí la clave service_role (esa es secreta).
+# =====================================================================
+supabase.url=https://TU-PROYECTO.supabase.co
+supabase.anonKey=PEGAR_AQUI_TU_CLAVE_ANON

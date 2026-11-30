@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<AnchorPane prefHeight="652.0" prefWidth="1039.0" style="-fx-background-color: linear-gradient(to bottom right, #DCEAF0, #EEF4F7); -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.OfertaController">
+
+    <children>
+
+        <Label layoutX="30.0" layoutY="20.0" style="-fx-font-size: 11px; -fx-font-weight: bold;" text="INICIO  ›  OFERTAS" textFill="#94A3B8" />
+
+        <Label layoutX="30.0" layoutY="43.0" style="-fx-font-size: 27px; -fx-font-weight: bold;" text="Ofertas del hotel" textFill="#1E3A4C" />
+
+        <Label layoutX="31.0" layoutY="87.0" style="-fx-font-size: 13px;" text="Las ofertas se guardan en la nube con el servicio web de Supabase" textFill="#64748B" />
+
+        <Pane layoutX="830.0" layoutY="29.0" prefHeight="42.0" prefWidth="179.0" style="-fx-background-color: white; -fx-background-radius: 22; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 8, 0, 0, 2);">
+            <children>
+                <Circle fill="#3ECF8E" layoutX="18.0" layoutY="21.0" radius="4.0" />
+                <Label layoutX="31.0" layoutY="13.0" style="-fx-font-size: 12px; -fx-font-weight: bold;" text="Servicio web Supabase" textFill="#1E3A4C" />
+            </children>
+        </Pane>
+
+        <!-- ===== Nueva oferta ===== -->
+        <Pane layoutX="30.0" layoutY="125.0" prefHeight="495.0" prefWidth="320.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 12, 0, 0, 3);">
+            <children>
+
+                <ImageView fitHeight="38.0" fitWidth="38.0" layoutX="22.0" layoutY="17.0" preserveRatio="true" smooth="true">
+                    <image>
+                        <Image url="@img/logo.png" />
+                    </image>
+                    <clip>
+                        <Rectangle arcHeight="10.0" arcWidth="10.0" height="38.0" width="38.0" />
+                    </clip>
+                </ImageView>
+
+                <Label layoutX="72.0" layoutY="17.0" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Nueva oferta" textFill="#1E3A4C" />
+                <Label layoutX="72.0" layoutY="40.0" style="-fx-font-size: 11px;" text="Se enviará a Supabase al guardar" textFill="#94A3B8" />
+
+                <Separator layoutX="22.0" layoutY="73.0" opacity="0.5" prefWidth="276.0" />
+
+                <Label layoutX="22.0" layoutY="84.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="HABITACIÓN" textFill="#64748B" />
+                <ComboBox fx:id="cmbHabitacion" layoutX="22.0" layoutY="102.0" prefHeight="32.0" prefWidth="276.0" promptText="Seleccione una habitación" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+
+                <Label layoutX="22.0" layoutY="143.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="TÍTULO DE LA OFERTA" textFill="#64748B" />
+                <TextField fx:id="txtTitulo" layoutX="22.0" layoutY="161.0" prefHeight="32.0" prefWidth="276.0" promptText="Ej. Fin de semana en Suite" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+
+                <Label layoutX="22.0" layoutY="202.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="DESCUENTO (%)" textFill="#64748B" />
+                <TextField fx:id="txtDescuento" layoutX="22.0" layoutY="220.0" prefHeight="32.0" prefWidth="276.0" promptText="Ej. 20" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+
+                <Label layoutX="22.0" layoutY="261.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="VIGENTE DESDE" textFill="#64748B" />
+                <DatePicker fx:id="dpDesde" layoutX="22.0" layoutY="279.0" prefHeight="32.0" prefWidth="132.0" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+
+                <Label layoutX="166.0" layoutY="261.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="HASTA" textFill="#64748B" />
+                <DatePicker fx:id="dpHasta" layoutX="166.0" layoutY="279.0" prefHeight="32.0" prefWidth="132.0" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+
+                <Label fx:id="lblPrecio" layoutX="22.0" layoutY="322.0" prefHeight="40.0" prefWidth="276.0" style="-fx-font-size: 12px; -fx-font-weight: bold;" textFill="#2E9E5B" wrapText="true" />
+
+                <Button fx:id="btnGuardar" layoutX="22.0" layoutY="372.0" onAction="#Guardar" prefHeight="38.0" prefWidth="276.0" style="-fx-background-color: #44778B; -fx-background-radius: 8; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;" text="Guardar oferta en Supabase" />
+
+                <Button fx:id="btnLimpiar" layoutX="22.0" layoutY="420.0" onAction="#Limpiar" prefHeight="34.0" prefWidth="276.0" style="-fx-background-color: white; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #475569; -fx-font-size: 12px; -fx-cursor: hand;" text="Limpiar formulario" />
+
+            </children>
+        </Pane>
+
+        <!-- ===== Ofertas en Supabase ===== -->
+        <Pane layoutX="370.0" layoutY="125.0" prefHeight="495.0" prefWidth="650.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 12, 0, 0, 3);">
+            <children>
+
+                <Label layoutX="22.0" layoutY="21.0" style="-fx-font-size: 17px; -fx-font-weight: bold;" text="Ofertas activas" textFill="#1E3A4C" />
+                <Label layoutX="22.0" layoutY="48.0" style="-fx-font-size: 11px;" text="Leídas desde Supabase (GET /rest/v1/ofertas)" textFill="#94A3B8" />
+
+                <Button fx:id="btnRecargar" layoutX="473.0" layoutY="24.0" onAction="#Recargar" prefHeight="32.0" prefWidth="155.0" style="-fx-background-color: white; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #475569; -fx-font-size: 11px; -fx-cursor: hand;" text="Recargar desde Supabase" />
+
+                <Separator layoutX="22.0" layoutY="84.0" opacity="0.5" prefWidth="606.0" />
+
+                <TableView fx:id="tablaOfertas" layoutX="22.0" layoutY="100.0" prefHeight="340.0" prefWidth="606.0" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-font-size: 12px;">
+                    <columns>
+                        <TableColumn fx:id="colHabitacion" prefWidth="90.0" text="Habitación" />
+                        <TableColumn fx:id="colTitulo" prefWidth="215.0" text="Título" />
+                        <TableColumn fx:id="colDescuento" prefWidth="85.0" text="Descuento" />
+                        <TableColumn fx:id="colDesde" prefWidth="100.0" text="Desde" />
+                        <TableColumn fx:id="colHasta" prefWidth="100.0" text="Hasta" />
+                    </columns>
+                    <placeholder>
+                        <Label text="No hay ofertas activas" textFill="#94A3B8" />
+                    </placeholder>
+                </TableView>
+
+                <Label fx:id="lblMensaje" layoutX="24.0" layoutY="458.0" prefWidth="595.0" style="-fx-font-size: 12px;" textFill="#44778B" wrapText="true" />
+
+            </children>
+        </Pane>
+
+    </children>
+
+</AnchorPane>

@@ -26,7 +26,7 @@
                       value="postgres"/>
 
             <property name="jakarta.persistence.jdbc.password"
-                      value="${DB_PASSWORD}"/>
+                      value="TU_CONTRASEÑA"/>
 
             <!-- Configuracion Hibernate -->
             <property name="hibernate.hbm2ddl.auto" value="validate"/>

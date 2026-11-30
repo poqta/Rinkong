@@ -7,6 +7,9 @@ module ni.edu.uam.rinkong {
     requires java.naming;
     requires jasperreports;
     requires java.desktop;
+    // Servicio web de Supabase: peticiones HTTP + JSON
+    requires java.net.http;
+    requires com.fasterxml.jackson.databind;
 
     opens ni.edu.uam.rinkong to javafx.fxml;
     opens ni.edu.uam.rinkong.controller to javafx.fxml;

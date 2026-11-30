@@ -53,6 +53,12 @@ public class ReservaService {
         dao.cancelar(id);
     }
 
+    // Finaliza una reserva (check-out)
+    public void finalizar(Long id) {
+        validarId(id);
+        dao.finalizar(id);
+    }
+
     // Elimina una reserva
     public void eliminar(Long id) {
         validarId(id);

@@ -16,12 +16,11 @@ public class JPAUtil {
 
             String password = System.getenv("DB_PASSWORD");
 
-            if (password == null || password.isEmpty()) {
-                throw new RuntimeException("DB_PASSWORD invalido.");
-            }
-
             Map<String, Object> propiedades = new HashMap<>();
-            propiedades.put("jakarta.persistence.jdbc.password", password);
+            // Si existe la variable de entorno DB_PASSWORD se usa; si no, se usa la del persistence.xml
+            if (password != null && !password.isEmpty()) {
+                propiedades.put("jakarta.persistence.jdbc.password", password);
+            }
 
             entityManagerFactory = Persistence.createEntityManagerFactory(
                     "RinkongPU", propiedades

@@ -2,6 +2,7 @@ package ni.edu.uam.rinkong.controller;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -14,8 +15,14 @@ import ni.edu.uam.rinkong.model.Reserva;
 import ni.edu.uam.rinkong.service.HabitacionService;
 import ni.edu.uam.rinkong.service.HuespedService;
 import ni.edu.uam.rinkong.service.ReservaService;
+import ni.edu.uam.rinkong.servicioweb.Oferta;
+import ni.edu.uam.rinkong.servicioweb.OfertaService;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 
 public class ReservaController {
 
@@ -52,9 +59,13 @@ public class ReservaController {
     @FXML
     private Button btnCancelar;
     @FXML
+    private Button btnFinalizar;
+    @FXML
     private Button btnLimpiar;
     @FXML
     private Label lblMensaje;
+    @FXML
+    private Label lblCuenta;
 
     private final ReservaService servicio = new ReservaService();
     private final HabitacionService habitacionService = new HabitacionService();
@@ -64,6 +75,11 @@ public class ReservaController {
             FXCollections.observableArrayList();
 
     private Reserva seleccionada;
+
+    // Servicio web de Supabase (ofertas). Si no se puede crear, la cuenta sale sin descuento.
+    private OfertaService ofertaService;
+    // Para ignorar respuestas viejas si el usuario cambia rápido de habitación o fechas
+    private int consultaActual = 0;
 
     @FXML
     public void initialize() {
@@ -104,6 +120,83 @@ public class ReservaController {
                 .addListener((obs, anterior, actual) -> seleccionar(actual));
 
         cargarDatos();
+
+        // La cuenta se recalcula cuando cambia la habitación o las fechas
+        try {
+            ofertaService = new OfertaService();
+        } catch (RuntimeException e) {
+            ofertaService = null;
+        }
+        cmbHabitacion.valueProperty().addListener((obs, a, b) -> actualizarCuenta());
+        dpFechaEntrada.valueProperty().addListener((obs, a, b) -> actualizarCuenta());
+        dpFechaSalida.valueProperty().addListener((obs, a, b) -> actualizarCuenta());
+    }
+
+    /**
+     * Cuenta del huésped: noches x precio, y si Supabase tiene una oferta vigente
+     * para esa habitación en esas fechas, se aplica el descuento.
+     * Es informativa: no se guarda en PostgreSQL.
+     */
+    private void actualizarCuenta() {
+        Habitacion habitacion = cmbHabitacion.getValue();
+        LocalDate entrada = dpFechaEntrada.getValue();
+        LocalDate salida = dpFechaSalida.getValue();
+        int miConsulta = ++consultaActual;
+
+        if (habitacion == null || entrada == null || salida == null) {
+            lblCuenta.setText("Seleccione habitación y fechas");
+            return;
+        }
+        if (!salida.isAfter(entrada)) {
+            lblCuenta.setText("La fecha de salida debe ser posterior a la entrada");
+            return;
+        }
+
+        long noches = ChronoUnit.DAYS.between(entrada, salida);
+        BigDecimal precio = habitacion.getPrecioNoche();
+        BigDecimal subtotal = precio.multiply(BigDecimal.valueOf(noches));
+        String base = "Hab. " + habitacion.getNumero() + " · " + noches + " noche(s) × $" + precio
+                + " = $" + subtotal.setScale(2, RoundingMode.HALF_UP);
+
+        if (ofertaService == null) {
+            lblCuenta.setText(base + "\nTOTAL A PAGAR: $" + subtotal.setScale(2, RoundingMode.HALF_UP)
+                    + "\n(Ofertas no disponibles)");
+            return;
+        }
+
+        lblCuenta.setText(base + "\nBuscando ofertas en Supabase...");
+
+        Task<Optional<Oferta>> tarea = new Task<>() {
+            @Override
+            protected Optional<Oferta> call() {
+                return ofertaService.buscarMejorOferta(habitacion.getNumero(), entrada, salida);
+            }
+        };
+        tarea.setOnSucceeded(e -> {
+            if (miConsulta != consultaActual) return;   // ya cambiaron los datos
+            Optional<Oferta> oferta = tarea.getValue();
+            if (oferta.isEmpty()) {
+                lblCuenta.setText(base + "\nSin ofertas para estas fechas"
+                        + "\nTOTAL A PAGAR: $" + subtotal.setScale(2, RoundingMode.HALF_UP));
+                return;
+            }
+            Oferta o = oferta.get();
+            BigDecimal descuento = subtotal.multiply(BigDecimal.valueOf(o.descuento()))
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+            BigDecimal total = subtotal.subtract(descuento).setScale(2, RoundingMode.HALF_UP);
+            lblCuenta.setText(base
+                    + "\nOferta \"" + o.titulo() + "\" (-" + o.descuento() + "%): -$" + descuento
+                    + "\nTOTAL A PAGAR: $" + total);
+        });
+        tarea.setOnFailed(e -> {
+            if (miConsulta != consultaActual) return;
+            lblCuenta.setText(base + "\nNo se pudieron consultar las ofertas"
+                    + "\nTOTAL A PAGAR: $" + subtotal.setScale(2, RoundingMode.HALF_UP));
+        });
+
+        Thread hilo = new Thread(tarea, "supabase-cuenta");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     private void configurarCombos() {
@@ -226,6 +319,33 @@ public class ReservaController {
             limpiarFormulario();
             cargarDatos();
             mostrarMensaje("Reserva cancelada correctamente");
+
+        } catch (RuntimeException e) {
+            mostrarError(e);
+        }
+    }
+
+    // Check-out: pasa la reserva seleccionada de Confirmada a Finalizada
+    @FXML
+    public void Finalizar() {
+
+        if (seleccionada == null) {
+            mostrarError(new IllegalArgumentException(
+                    "Seleccione una reserva"));
+            return;
+        }
+
+        try {
+            if (!"Confirmada".equals(seleccionada.getEstado())) {
+                throw new IllegalArgumentException(
+                        "Solo se pueden finalizar reservas confirmadas");
+            }
+
+            servicio.finalizar(seleccionada.getIdReserva());
+
+            limpiarFormulario();
+            cargarDatos();
+            mostrarMensaje("Reserva finalizada correctamente");
 
         } catch (RuntimeException e) {
             mostrarError(e);

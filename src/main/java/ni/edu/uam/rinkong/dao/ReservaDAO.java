@@ -282,6 +282,48 @@ public class ReservaDAO {
         }
     }
 
+    // Finaliza una reserva (check-out del huésped)
+    public void finalizar(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+
+        try {
+            tx.begin();
+
+            // Bloquea la reserva mientras se cambia su estado
+            Reserva reserva = em.find(
+                    Reserva.class, id, LockModeType.PESSIMISTIC_WRITE
+            );
+
+            if (reserva == null) {
+                throw new IllegalArgumentException("La reserva no existe");
+            }
+
+            if (!"Confirmada".equals(reserva.getEstado())) {
+                throw new IllegalArgumentException(
+                        "Solo se pueden finalizar reservas confirmadas");
+            }
+
+            // No se puede hacer check-out de alguien que todavía no ha llegado
+            if (reserva.getFechaEntrada().isAfter(LocalDate.now())) {
+                throw new IllegalArgumentException(
+                        "No se puede finalizar: la fecha de entrada todavía no ha llegado");
+            }
+
+            reserva.setEstado("Finalizada");
+            tx.commit();
+
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+
+        } finally {
+            em.close();
+        }
+    }
+
     // Elimina una reserva por su ID
     public void eliminar(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
