@@ -130,7 +130,7 @@ public class PrincipalController {
             Stage ventana = new Stage();
             ventana.setTitle(titulo);
             ventana.setScene(new Scene(root));
-            ventana.setResizable(false);
+            ventana.setResizable(true);
 
             // Actualiza los contadores al cerrar cualquier modulo
             ventana.setOnHidden(event -> cargarEstadisticas());

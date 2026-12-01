@@ -44,7 +44,7 @@ public class PrincipalApplication extends Application {
 
             stage.setTitle("Rinkong - Administración Hotelera");
             stage.setScene(scene);
-            stage.setResizable(false);
+            stage.setResizable(true);
             stage.show();
         } catch (IOException e) {
             throw new RuntimeException(e);
