@@ -7,12 +7,15 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.view.JasperViewer;
 import ni.edu.uam.rinkong.componentes.ComboBuscable;
 import ni.edu.uam.rinkong.componentes.Insignias;
-import ni.edu.uam.rinkong.componentes.VisorReporte;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.model.Huesped;
 import ni.edu.uam.rinkong.model.Reserva;
@@ -22,6 +25,8 @@ import ni.edu.uam.rinkong.service.HabitacionService;
 import ni.edu.uam.rinkong.service.HuespedService;
 import ni.edu.uam.rinkong.service.ReservaService;
 
+import javax.swing.SwingUtilities;
+import java.io.File;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -70,6 +75,10 @@ public class ReporteController {
     private Button btnGenerar;
     @FXML
     private Button btnGenerarHabitaciones;
+    @FXML
+    private Button btnGuardarReservas;
+    @FXML
+    private Button btnGuardarHabitaciones;
     @FXML
     private Label lblResultado;
     @FXML
@@ -174,6 +183,16 @@ public class ReporteController {
     /** Llena el reporte de reservas con JasperReports y lo abre en el visor (antes del PDF). */
     @FXML
     public void GenerarPdf() {
+        prepararReservas(false);
+    }
+
+    /** Genera el PDF de reservas y lo guarda, sin abrir la vista previa. */
+    @FXML
+    public void GuardarPdfReservas() {
+        prepararReservas(true);
+    }
+
+    private void prepararReservas(boolean guardar) {
         List<Reserva> reservas;
         try {
             reservas = consultar();
@@ -192,7 +211,7 @@ public class ReporteController {
 
         // Pasa las reservas filtradas y su descripción al generador del reporte
         final String descripcion = describirFiltros();
-        abrirVisor("Reporte de reservas", "Reporte_Reservas",
+        procesarReporte(guardar, "Reporte de reservas", "Reporte_Reservas",
                 () -> reporteService.llenar(reservas, descripcion));
     }
 
@@ -202,6 +221,16 @@ public class ReporteController {
      */
     @FXML
     public void GenerarPdfHabitaciones() {
+        prepararHabitaciones(false);
+    }
+
+    /** Genera el PDF de habitaciones y lo guarda, sin abrir la vista previa. */
+    @FXML
+    public void GuardarPdfHabitaciones() {
+        prepararHabitaciones(true);
+    }
+
+    private void prepararHabitaciones(boolean guardar) {
         final List<Habitacion> habitaciones;
         final List<Reserva> confirmadas;
         final int totalHuespedes;
@@ -220,7 +249,7 @@ public class ReporteController {
             return;
         }
 
-        abrirVisor("Reporte de habitaciones", "Reporte_Habitaciones",
+        procesarReporte(guardar, "Reporte de habitaciones", "Reporte_Habitaciones",
                 () -> reporteHabitacionService.llenar(habitaciones, confirmadas, totalHuespedes));
     }
 
@@ -228,7 +257,7 @@ public class ReporteController {
      * Llena el reporte en segundo plano (así la ventana no se congela mientras JasperReports
      * trabaja) y lo muestra en el visor. Desde el visor el usuario decide si guarda el PDF.
      */
-    private void abrirVisor(String titulo, String nombreArchivo, Supplier<JasperPrint> llenado) {
+    private void procesarReporte(boolean guardar, String titulo, String nombreArchivo, Supplier<JasperPrint> llenado) {
         Task<JasperPrint> tarea = new Task<>() {
             @Override
             protected JasperPrint call() {
@@ -236,24 +265,33 @@ public class ReporteController {
             }
         };
         tarea.setOnRunning(e -> {
-            btnGenerar.setDisable(true);
-            btnGenerarHabitaciones.setDisable(true);
+            bloquearBotones(true);
             lblMensaje.setText("Preparando el reporte...");
         });
         tarea.setOnSucceeded(e -> {
-            btnGenerar.setDisable(false);
-            btnGenerarHabitaciones.setDisable(false);
-            lblMensaje.setText("Reporte abierto en el visor. Revise los datos y pulse \"Guardar PDF\".");
-            Window ventana = tablaReporte.getScene().getWindow();
-            try {
-                VisorReporte.mostrar(ventana, tarea.getValue(), titulo, nombreArchivo);
-            } catch (RuntimeException ex) {
-                mostrarError(ex);
+            bloquearBotones(false);
+            lblMensaje.setText("Vista previa abierta. Use el icono de guardar para generar el PDF.");
+
+            JasperPrint impresion = tarea.getValue();
+            // Nombre sugerido del reporte
+            impresion.setName(nombreArchivo);
+
+            if (guardar) {
+                guardarPdf(impresion, nombreArchivo);
+                return;
             }
+
+            // JasperViewer es de Swing, por eso se abre en el hilo de Swing
+            SwingUtilities.invokeLater(() -> {
+                // false: al cerrar el visor no se cierra la aplicación
+                JasperViewer visor = new JasperViewer(impresion, false);
+                visor.setTitle("Vista previa · " + titulo);
+                visor.setVisible(true);
+                visor.toFront();
+            });
         });
         tarea.setOnFailed(e -> {
-            btnGenerar.setDisable(false);
-            btnGenerarHabitaciones.setDisable(false);
+            bloquearBotones(false);
             Throwable error = tarea.getException();
             mostrarError(error instanceof RuntimeException re ? re
                     : new IllegalStateException(error == null ? null : error.getMessage(), error));
@@ -263,6 +301,36 @@ public class ReporteController {
         Thread hilo = new Thread(tarea, "llenar-reporte");
         hilo.setDaemon(true);
         hilo.start();
+    }
+
+    // Pregunta dónde guardar y exporta el reporte a PDF
+    private void guardarPdf(JasperPrint impresion, String nombreArchivo) {
+        FileChooser selector = new FileChooser();
+        selector.setTitle("Guardar reporte en PDF");
+        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Documento PDF (*.pdf)", "*.pdf"));
+        selector.setInitialFileName(nombreArchivo + "_" + LocalDate.now() + ".pdf");
+
+        Window ventana = tablaReporte.getScene().getWindow();
+        File archivo = selector.showSaveDialog(ventana);
+        if (archivo == null) {
+            lblMensaje.setText("Guardado cancelado");
+            return;
+        }
+
+        try {
+            JasperExportManager.exportReportToPdfFile(impresion, archivo.getAbsolutePath());
+            lblMensaje.setText("PDF guardado en: " + archivo.getAbsolutePath());
+        } catch (JRException ex) {
+            mostrarError(new IllegalStateException("No se pudo generar el PDF: " + ex.getMessage(), ex));
+        }
+    }
+
+    // Evita que se presionen los botones mientras se prepara un reporte
+    private void bloquearBotones(boolean bloquear) {
+        btnGenerar.setDisable(bloquear);
+        btnGenerarHabitaciones.setDisable(bloquear);
+        btnGuardarReservas.setDisable(bloquear);
+        btnGuardarHabitaciones.setDisable(bloquear);
     }
 
     // ================================================================ AUXILIARES
