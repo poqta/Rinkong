@@ -103,7 +103,7 @@
 				<text><![CDATA[Tipo]]></text>
 			</staticText>
 			<staticText>
-				<reportElement mode="Opaque" x="160" y="0" width="140" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<reportElement mode="Opaque" x="160" y="0" width="100" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
 				<box leftPadding="4" rightPadding="4"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
 					<font size="9" isBold="true"/>
@@ -111,7 +111,7 @@
 				<text><![CDATA[Huésped]]></text>
 			</staticText>
 			<staticText>
-				<reportElement mode="Opaque" x="300" y="0" width="80" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<reportElement mode="Opaque" x="260" y="0" width="80" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
 				<box leftPadding="4" rightPadding="4"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
 					<font size="9" isBold="true"/>
@@ -119,7 +119,7 @@
 				<text><![CDATA[Documento]]></text>
 			</staticText>
 			<staticText>
-				<reportElement mode="Opaque" x="380" y="0" width="70" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<reportElement mode="Opaque" x="340" y="0" width="90" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
 				<box leftPadding="4" rightPadding="4"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font size="9" isBold="true"/>
@@ -127,7 +127,7 @@
 				<text><![CDATA[Entrada]]></text>
 			</staticText>
 			<staticText>
-				<reportElement mode="Opaque" x="450" y="0" width="70" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
+				<reportElement mode="Opaque" x="430" y="0" width="90" height="24" forecolor="#FFFFFF" backcolor="#1E3A4C"/>
 				<box leftPadding="4" rightPadding="4"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font size="9" isBold="true"/>
@@ -202,7 +202,7 @@
 				<textFieldExpression><![CDATA[$F{tipoHabitacion}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement style="Fila" x="160" y="0" width="140" height="20"/>
+				<reportElement style="Fila" x="160" y="0" width="100" height="20"/>
 				<box leftPadding="4" rightPadding="4">
 					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
 				</box>
@@ -212,7 +212,7 @@
 				<textFieldExpression><![CDATA[$F{huesped}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement style="Fila" x="300" y="0" width="80" height="20"/>
+				<reportElement style="Fila" x="260" y="0" width="80" height="20"/>
 				<box leftPadding="4" rightPadding="4">
 					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
 				</box>
@@ -221,23 +221,23 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{documento}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
-				<reportElement style="Fila" x="380" y="0" width="70" height="20"/>
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy HH:mm">
+				<reportElement style="Fila" x="340" y="0" width="90" height="20"/>
 				<box leftPadding="4" rightPadding="4">
 					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9"/>
+					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fechaEntrada}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
-				<reportElement style="Fila" x="450" y="0" width="70" height="20"/>
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy HH:mm">
+				<reportElement style="Fila" x="430" y="0" width="90" height="20"/>
 				<box leftPadding="4" rightPadding="4">
 					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9"/>
+					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fechaSalida}]]></textFieldExpression>
 			</textField>

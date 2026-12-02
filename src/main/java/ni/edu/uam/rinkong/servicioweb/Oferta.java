@@ -1,6 +1,7 @@
 package ni.edu.uam.rinkong.servicioweb;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * Una oferta del hotel guardada en Supabase (tabla public.ofertas).
@@ -12,12 +13,13 @@ public record Oferta(Long id,
                      int descuento,
                      LocalDate vigenteDesde,
                      LocalDate vigenteHasta,
-                     boolean activa) {
+                     boolean activa,
+                     LocalDateTime creadaEn) {
 
     /** Constructor para una oferta nueva (todavía sin id). */
     public Oferta(String habitacionNumero, String titulo, int descuento,
                   LocalDate vigenteDesde, LocalDate vigenteHasta) {
-        this(null, habitacionNumero, titulo, descuento, vigenteDesde, vigenteHasta, true);
+        this(null, habitacionNumero, titulo, descuento, vigenteDesde, vigenteHasta, true, null);
     }
 
     /** ¿La oferta cubre algún día de la estadía [entrada, salida)? */

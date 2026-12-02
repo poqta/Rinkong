@@ -5,6 +5,9 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import ni.edu.uam.rinkong.componentes.BuscadorTabla;
+import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.Notificacion;
 import ni.edu.uam.rinkong.model.Huesped;
 import ni.edu.uam.rinkong.service.HuespedService;
 
@@ -44,6 +47,10 @@ public class HuespedController {
     private Button btnLimpiar;
     @FXML
     private Label lblMensaje;
+    @FXML
+    private TextField txtBuscar;
+    @FXML
+    private Label lblConteo;
 
     // Permite utilizar los métodos de HuespedService
     private final HuespedService servicio = new HuespedService();
@@ -70,6 +77,10 @@ public class HuespedController {
 
         // Detecta cuando seleccionamos un huésped de la tabla
         tablaHuespedes.setItems(huespedes);
+        // Búsqueda rápida por cualquier dato del huésped
+        BuscadorTabla.aplicar(tablaHuespedes, huespedes, txtBuscar, h ->
+                h.getIdHuesped() + " " + h.getNombre() + " " + h.getApellido() + " " + h.getTelefono()
+                        + " " + h.getCorreo() + " " + h.getDocumento(), lblConteo);
         tablaHuespedes.getSelectionModel().selectedItemProperty()
                 .addListener((obs, anterior, actual) -> seleccionar(actual));
 
@@ -120,6 +131,14 @@ public class HuespedController {
         if (seleccionado == null) {
             mostrarError(new IllegalArgumentException(
                     "Seleccione un huésped"));
+            return;
+        }
+
+        if (!Dialogos.confirmar(tablaHuespedes,
+                "¿Eliminar a " + seleccionado.getNombre() + " " + seleccionado.getApellido() + "?",
+                "Documento: " + seleccionado.getDocumento()
+                        + "\n\nEsta acción no se puede deshacer.",
+                "Eliminar", true)) {
             return;
         }
 
@@ -189,6 +208,7 @@ public class HuespedController {
 
     private void mostrarMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
+        Notificacion.exito(tablaHuespedes, mensaje);
     }
 
     // Muestra los errores en una alerta y en la ventana

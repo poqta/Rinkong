@@ -6,91 +6,109 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
 
-<BorderPane prefHeight="680.0" prefWidth="1120.0" style="-fx-background-color: #F1F5F9; -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.PrincipalController">
+<BorderPane prefHeight="820.0" prefWidth="1360.0" styleClass="principal" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.PrincipalController">
 
+    <fx:define>
+        <ToggleGroup fx:id="grupoFiltro" />
+    </fx:define>
+
+    <!-- ============================================================ MENÚ LATERAL -->
     <left>
-        <VBox prefWidth="250.0" spacing="6.0" style="-fx-background-color: linear-gradient(to bottom, #1E3A4C, #24475A);">
-            <padding>
-                <Insets bottom="22.0" left="18.0" right="18.0" top="26.0" />
-            </padding>
+        <VBox minWidth="224.0" prefWidth="236.0" spacing="4.0" styleClass="sidebar">
 
             <HBox alignment="CENTER_LEFT" spacing="12.0">
-                <StackPane>
-                    <ImageView fitHeight="44.0" fitWidth="44.0" preserveRatio="true" smooth="true">
-                        <image>
-                            <Image url="@img/logo.png" />
-                        </image>
-                        <clip>
-                            <Rectangle arcHeight="14.0" arcWidth="14.0" height="44.0" width="44.0" />
-                        </clip>
-                    </ImageView>
-                </StackPane>
+                <ImageView fitHeight="42.0" fitWidth="42.0" preserveRatio="true" smooth="true">
+                    <image>
+                        <Image url="@img/logo.png" />
+                    </image>
+                    <clip>
+                        <Rectangle arcHeight="14.0" arcWidth="14.0" height="42.0" width="42.0" />
+                    </clip>
+                </ImageView>
                 <VBox spacing="1.0">
-                    <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="RINKONG" textFill="WHITE" />
-                    <Label style="-fx-font-size: 11px;" text="Hotel · Sistema de reservas" textFill="#9FBFCC" />
+                    <Label styleClass="marca-titulo" text="Rinkong" />
+                    <Label styleClass="marca-subtitulo" text="HOTEL · RECEPCIÓN" />
                 </VBox>
             </HBox>
 
-            <Region prefHeight="18.0" />
-            <Separator opacity="0.25" />
-            <Region prefHeight="14.0" />
+            <Region prefHeight="22.0" />
 
-            <Label style="-fx-font-size: 10px; -fx-font-weight: bold;" text="MENÚ PRINCIPAL" textFill="#7FA3B3">
-                <VBox.margin>
-                    <Insets bottom="6.0" left="8.0" />
-                </VBox.margin>
+            <Label styleClass="menu-seccion" text="GENERAL">
+                <VBox.margin><Insets bottom="4.0" left="10.0" /></VBox.margin>
             </Label>
 
-            <Button fx:id="btnInicio" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Inicio" prefHeight="46.0" prefWidth="214.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Inicio" />
-            <Button fx:id="btnHabitaciones" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" prefHeight="43.0" prefWidth="214.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Habitaciones" >
-                <VBox.margin><Insets top="11.0" /></VBox.margin>
-            </Button>
-            <Button fx:id="btnHuespedes" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Huespedes" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Huéspedes" >
-                <VBox.margin><Insets top="11.0" /></VBox.margin>
-            </Button>
-            <Button fx:id="btnReservas" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reservas" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Reservas" >
-                <VBox.margin><Insets top="11.0" /></VBox.margin>
-            </Button>
-            <Button fx:id="btnReportes" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Reportes" >
-                <VBox.margin><Insets top="11.0" /></VBox.margin>
-            </Button>
-            <Button fx:id="btnOfertas" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#Ofertas" prefHeight="44.0" style="-fx-background-color: #44778B; -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 0 0 0 18; -fx-cursor: hand;" text="Ofertas" >
-                <VBox.margin><Insets top="11.0" /></VBox.margin>
+            <Button fx:id="btnInicio" maxWidth="Infinity" mnemonicParsing="false" onAction="#Inicio" styleClass="menu-boton" text="Panel de inicio">
+                <graphic><Region styleClass="icono,icono-inicio" /></graphic>
+                <tooltip><Tooltip text="Resumen del día" /></tooltip>
             </Button>
 
+            <Label styleClass="menu-seccion" text="OPERACIÓN">
+                <VBox.margin><Insets bottom="4.0" left="10.0" top="16.0" /></VBox.margin>
+            </Label>
+
+            <Button fx:id="btnReservas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reservas" styleClass="menu-boton" text="Reservas">
+                <graphic><Region styleClass="icono,icono-reservas" /></graphic>
+                <tooltip><Tooltip text="Crear, editar, cancelar y hacer check-out" /></tooltip>
+            </Button>
+            <Button fx:id="btnHabitaciones" maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="menu-boton" text="Habitaciones">
+                <graphic><Region styleClass="icono,icono-habitaciones" /></graphic>
+                <tooltip><Tooltip text="Registrar habitaciones, precios y estado" /></tooltip>
+            </Button>
+            <Button fx:id="btnHuespedes" maxWidth="Infinity" mnemonicParsing="false" onAction="#Huespedes" styleClass="menu-boton" text="Huéspedes">
+                <graphic><Region styleClass="icono,icono-huespedes" /></graphic>
+                <tooltip><Tooltip text="Datos de contacto de los clientes" /></tooltip>
+            </Button>
+
+            <Label styleClass="menu-seccion" text="GESTIÓN">
+                <VBox.margin><Insets bottom="4.0" left="10.0" top="16.0" /></VBox.margin>
+            </Label>
+
+            <Button fx:id="btnOfertas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Ofertas" styleClass="menu-boton" text="Ofertas">
+                <graphic><Region styleClass="icono,icono-ofertas" /></graphic>
+                <tooltip><Tooltip text="Promociones guardadas en Supabase" /></tooltip>
+            </Button>
+            <Button fx:id="btnReportes" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" styleClass="menu-boton" text="Reportes">
+                <graphic><Region styleClass="icono,icono-reportes" /></graphic>
+                <tooltip><Tooltip text="Reportes PDF con JasperReports" /></tooltip>
+            </Button>
 
             <Region VBox.vgrow="ALWAYS" />
 
-            <VBox fx:id="Uam" spacing="2.0" style="-fx-background-color: rgba(255,255,255,0.06); -fx-background-radius: 10;">
-                <padding>
-                    <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
-                </padding>
-                <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="Rinkong · UAM" textFill="WHITE" />
-                <Label style="-fx-font-size: 11px;" text="Versión 1.0" textFill="#9FBFCC" />
+            <!-- Cambia toda la aplicación entre modo claro y oscuro -->
+            <ToggleButton fx:id="tglModoOscuro" maxWidth="Infinity" mnemonicParsing="false" styleClass="toggle-tema" text="Modo oscuro">
+                <graphic><Region fx:id="icoTema" styleClass="icono,icono-luna" /></graphic>
+                <VBox.margin><Insets bottom="8.0" /></VBox.margin>
+            </ToggleButton>
+
+            <VBox spacing="2.0" styleClass="version-caja">
+                <Label styleClass="version-titulo" text="Rinkong · UAM" />
+                <Label styleClass="version-texto" text="Sistema de reservas · v2.0" />
             </VBox>
         </VBox>
     </left>
 
+    <!-- ============================================================ CONTENIDO -->
     <center>
-        <StackPane fx:id="contenidoPrincipal">
-            <VBox spacing="24.0">
-                <padding>
-                    <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
-                </padding>
+        <StackPane fx:id="contenedor" styleClass="contenido">
 
-                <HBox alignment="CENTER_LEFT">
-                    <VBox spacing="4.0">
-                        <Label style="-fx-font-size: 28px; -fx-font-weight: bold;" text="Panel de administración" textFill="#1E3A4C" />
-                        <Label style="-fx-font-size: 14px;" text="Bienvenido al sistema de reservas Rinkong" textFill="#64748B" />
-                    </VBox>
+            <ScrollPane fx:id="panelInicio" fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente">
+                <VBox spacing="22.0">
+                    <padding>
+                        <Insets bottom="28.0" left="32.0" right="32.0" top="26.0" />
+                    </padding>
 
-                    <Region HBox.hgrow="ALWAYS" />
-
-                    <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 24; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 10, 0, 0, 2);">
-                        <padding>
-                            <Insets bottom="6.0" left="6.0" right="16.0" top="6.0" />
-                        </padding>
-                        <StackPane>
+                    <!-- Saludo -->
+                    <HBox alignment="CENTER_LEFT" spacing="14.0">
+                        <VBox spacing="3.0">
+                            <Label fx:id="lblFecha" styleClass="fecha-hoy" text="HOY" />
+                            <Label fx:id="lblSaludo" styleClass="panel-titulo" text="Bienvenido" />
+                            <Label styleClass="panel-subtitulo" text="Este es el resumen del hotel para hoy" />
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#Reservas" prefWidth="160.0" styleClass="boton,boton-acento" text="Nueva reserva">
+                            <graphic><Region style="-fx-background-color: white;" styleClass="icono,icono-mas" /></graphic>
+                        </Button>
+                        <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" spacing="10.0" styleClass="perfil">
                             <ImageView fitHeight="32.0" fitWidth="32.0" preserveRatio="true" smooth="true">
                                 <image>
                                     <Image url="@img/logo.png" />
@@ -99,123 +117,132 @@
                                     <Circle centerX="16.0" centerY="16.0" radius="16.0" />
                                 </clip>
                             </ImageView>
-                        </StackPane>
-                        <VBox>
-                            <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="Administrador" textFill="#1E293B" />
-                            <Label style="-fx-font-size: 11px;" text="Recepción" textFill="#94A3B8" />
+                            <VBox>
+                                <Label styleClass="perfil-nombre" text="Administrador" />
+                                <Label styleClass="perfil-rol" text="Recepción" />
+                            </VBox>
+                        </HBox>
+                    </HBox>
+
+                    <!-- Indicadores del día -->
+                    <HBox spacing="18.0">
+                        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-dorado" HBox.hgrow="ALWAYS">
+                            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-ocupacion" /></StackPane>
+                            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="kpi-etiqueta" text="OCUPACIÓN HOY" />
+                                <Label fx:id="lblOcupacion" styleClass="kpi-valor" text="0 %" />
+                                <ProgressBar fx:id="pbOcupacion" maxWidth="Infinity" progress="0.0" styleClass="barra-ocupacion" />
+                                <Label fx:id="lblOcupacionNota" styleClass="kpi-nota" text="—" />
+                            </VBox>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-verde" HBox.hgrow="ALWAYS">
+                            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-llegada" /></StackPane>
+                            <VBox spacing="2.0">
+                                <Label styleClass="kpi-etiqueta" text="LLEGADAS HOY" />
+                                <Label fx:id="lblLlegadas" styleClass="kpi-valor" text="0" />
+                                <Label fx:id="lblLlegadasNota" styleClass="kpi-nota" text="Check-in programados" />
+                            </VBox>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-azul" HBox.hgrow="ALWAYS">
+                            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-salida" /></StackPane>
+                            <VBox spacing="2.0">
+                                <Label styleClass="kpi-etiqueta" text="SALIDAS HOY" />
+                                <Label fx:id="lblSalidas" styleClass="kpi-valor" text="0" />
+                                <Label fx:id="lblSalidasNota" styleClass="kpi-nota" text="Check-out programados" />
+                            </VBox>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-morado" HBox.hgrow="ALWAYS">
+                            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-reservas" /></StackPane>
+                            <VBox spacing="2.0">
+                                <Label styleClass="kpi-etiqueta" text="RESERVAS ACTIVAS" />
+                                <Label fx:id="lblReservas" styleClass="kpi-valor" text="0" />
+                                <Label fx:id="lblHuespedes" styleClass="kpi-nota" text="0 huéspedes registrados" />
+                            </VBox>
+                        </HBox>
+                    </HBox>
+
+                    <HBox spacing="18.0" VBox.vgrow="ALWAYS">
+
+                        <!-- Mapa de habitaciones -->
+                        <VBox spacing="14.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <VBox spacing="2.0">
+                                    <Label styleClass="seccion-titulo" text="Estado de las habitaciones" />
+                                    <Label styleClass="tarjeta-subtitulo" text="Haga clic en una habitación para crear una reserva con ella" />
+                                </VBox>
+                                <Region HBox.hgrow="ALWAYS" />
+                                <ToggleButton fx:id="tglTodas" mnemonicParsing="false" selected="true" styleClass="chip-filtro" text="Todas" toggleGroup="$grupoFiltro" />
+                                <ToggleButton fx:id="tglDisponibles" mnemonicParsing="false" styleClass="chip-filtro" text="Disponibles" toggleGroup="$grupoFiltro" />
+                                <ToggleButton fx:id="tglOcupadas" mnemonicParsing="false" styleClass="chip-filtro" text="Ocupadas" toggleGroup="$grupoFiltro" />
+                                <ToggleButton fx:id="tglMantenimiento" mnemonicParsing="false" styleClass="chip-filtro" text="Mantenimiento" toggleGroup="$grupoFiltro" />
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="16.0">
+                                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                    <Region style="-fx-background-color: #2F8F6F;" styleClass="punto-leyenda" />
+                                    <Label fx:id="lblLeyendaDisponibles" styleClass="texto-leyenda" text="Disponibles" />
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                    <Region style="-fx-background-color: #C59D5F;" styleClass="punto-leyenda" />
+                                    <Label fx:id="lblLeyendaOcupadas" styleClass="texto-leyenda" text="Ocupadas" />
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                    <Region style="-fx-background-color: #9C978E;" styleClass="punto-leyenda" />
+                                    <Label fx:id="lblLeyendaMantenimiento" styleClass="texto-leyenda" text="Mantenimiento" />
+                                </HBox>
+                            </HBox>
+
+                            <FlowPane fx:id="flowHabitaciones" hgap="10.0" vgap="10.0" />
+                        </VBox>
+
+                        <!-- Columna derecha -->
+                        <VBox minWidth="300.0" prefWidth="340.0" spacing="18.0">
+
+                            <VBox spacing="8.0" styleClass="tarjeta">
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label styleClass="seccion-titulo" text="Próximas llegadas" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Hyperlink onAction="#Reservas" style="-fx-text-fill: -rk-acento; -fx-font-weight: bold; -fx-font-size: 11px;" text="Ver todas" />
+                                </HBox>
+                                <VBox fx:id="listaLlegadas" spacing="2.0" />
+                            </VBox>
+
+                            <VBox spacing="10.0" styleClass="tarjeta">
+                                <Label styleClass="seccion-titulo" text="Accesos rápidos" />
+                                <GridPane hgap="10.0" vgap="10.0">
+                                    <columnConstraints>
+                                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                                    </columnConstraints>
+                                    <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Huespedes" styleClass="accion-rapida" text="Nuevo huésped" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                        <graphic><Region styleClass="icono,icono-huespedes" /></graphic>
+                                    </Button>
+                                    <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="accion-rapida" text="Habitaciones" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                        <graphic><Region styleClass="icono,icono-habitaciones" /></graphic>
+                                    </Button>
+                                    <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Ofertas" styleClass="accion-rapida" text="Crear oferta" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                        <graphic><Region styleClass="icono,icono-ofertas" /></graphic>
+                                    </Button>
+                                    <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" styleClass="accion-rapida" text="Ver reportes" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                        <graphic><Region styleClass="icono,icono-reportes" /></graphic>
+                                    </Button>
+                                </GridPane>
+                            </VBox>
+
+                            <VBox spacing="8.0" styleClass="destacada">
+                                <Label styleClass="destacada-etiqueta" text="CONTROL DE CONCURRENCIA" />
+                                <Label styleClass="destacada-titulo" text="Reservas seguras" />
+                                <Label styleClass="destacada-texto" text="Las reservas se procesan de forma sincronizada: dos recepcionistas no pueden reservar la misma habitación al mismo tiempo." wrapText="true" />
+                                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="estado-pill">
+                                    <VBox.margin><Insets top="6.0" /></VBox.margin>
+                                    <Circle fill="#4ADE80" radius="4.0" />
+                                    <Label fx:id="lblEstadoSistema" styleClass="estado-texto" text="Sistema operativo" />
+                                </HBox>
+                            </VBox>
                         </VBox>
                     </HBox>
-                </HBox>
-
-                <HBox spacing="20.0">
-
-                    <VBox maxWidth="Infinity" spacing="8.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-border-color: transparent transparent transparent #44778B; -fx-border-width: 0 0 0 5; -fx-border-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 14, 0, 0, 3);" HBox.hgrow="ALWAYS">
-                        <padding>
-                            <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
-                        </padding>
-                        <HBox alignment="CENTER_LEFT">
-                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold;" text="HABITACIONES" textFill="#64748B" />
-                            <Region HBox.hgrow="ALWAYS" />
-                            <StackPane>
-                                <Circle fill="#E0EEF3" radius="16.0" />
-                                <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="H" textFill="#44778B" />
-                            </StackPane>
-                        </HBox>
-                        <Label fx:id="lblHabitaciones" style="-fx-font-size: 36px; -fx-font-weight: bold;" text="0" textFill="#1E3A4C" />
-                        <Label style="-fx-font-size: 12px;" text="Registradas en el hotel" textFill="#94A3B8" />
-                    </VBox>
-
-                    <VBox maxWidth="Infinity" spacing="8.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-border-color: transparent transparent transparent #2E9E8F; -fx-border-width: 0 0 0 5; -fx-border-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 14, 0, 0, 3);" HBox.hgrow="ALWAYS">
-                        <padding>
-                            <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
-                        </padding>
-                        <HBox alignment="CENTER_LEFT">
-                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold;" text="HUÉSPEDES" textFill="#64748B" />
-                            <Region HBox.hgrow="ALWAYS" />
-                            <StackPane>
-                                <Circle fill="#DDF3EF" radius="16.0" />
-                                <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="G" textFill="#2E9E8F" />
-                            </StackPane>
-                        </HBox>
-                        <Label fx:id="lblHuespedes" style="-fx-font-size: 36px; -fx-font-weight: bold;" text="0" textFill="#1E3A4C" />
-                        <Label style="-fx-font-size: 12px;" text="Clientes registrados" textFill="#94A3B8" />
-                    </VBox>
-
-                    <VBox maxWidth="Infinity" spacing="8.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-border-color: transparent transparent transparent #D08A3C; -fx-border-width: 0 0 0 5; -fx-border-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 14, 0, 0, 3);" HBox.hgrow="ALWAYS">
-                        <padding>
-                            <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
-                        </padding>
-                        <HBox alignment="CENTER_LEFT">
-                            <Label style="-fx-font-size: 12px; -fx-font-weight: bold;" text="RESERVAS" textFill="#64748B" />
-                            <Region HBox.hgrow="ALWAYS" />
-                            <StackPane>
-                                <Circle fill="#F8ECDD" radius="16.0" />
-                                <Label style="-fx-font-size: 13px; -fx-font-weight: bold;" text="R" textFill="#D08A3C" />
-                            </StackPane>
-                        </HBox>
-                        <Label fx:id="lblReservas" style="-fx-font-size: 36px; -fx-font-weight: bold;" text="0" textFill="#1E3A4C" />
-                        <Label style="-fx-font-size: 12px;" text="Reservas activas" textFill="#94A3B8" />
-                    </VBox>
-                </HBox>
-
-                <HBox spacing="20.0" VBox.vgrow="ALWAYS">
-
-                    <VBox maxWidth="Infinity" spacing="14.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 14, 0, 0, 3);" HBox.hgrow="ALWAYS">
-                        <padding>
-                            <Insets bottom="24.0" left="26.0" right="26.0" top="24.0" />
-                        </padding>
-
-                        <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Gestión del hotel" textFill="#1E3A4C" />
-                        <Label style="-fx-font-size: 13px;" text="Seleccioná una opción del menú para administrar el sistema." textFill="#64748B" wrapText="true" />
-
-                        <Separator opacity="0.5" />
-
-                        <VBox spacing="12.0">
-                            <HBox alignment="CENTER_LEFT" spacing="12.0">
-                                <Circle fill="#44778B" radius="4.0" />
-                                <VBox>
-                                    <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Habitaciones" textFill="#1E293B" />
-                                    <Label style="-fx-font-size: 12px;" text="Registrá, editá y consultá el estado de cada habitación." textFill="#64748B" wrapText="true" />
-                                </VBox>
-                            </HBox>
-                            <HBox alignment="CENTER_LEFT" spacing="12.0">
-                                <Circle fill="#2E9E8F" radius="4.0" />
-                                <VBox>
-                                    <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Huéspedes" textFill="#1E293B" />
-                                    <Label style="-fx-font-size: 12px;" text="Administrá los datos de contacto de los clientes." textFill="#64748B" wrapText="true" />
-                                </VBox>
-                            </HBox>
-                            <HBox alignment="CENTER_LEFT" spacing="12.0">
-                                <Circle fill="#D08A3C" radius="4.0" />
-                                <VBox>
-                                    <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Reservas" textFill="#1E293B" />
-                                    <Label style="-fx-font-size: 12px;" text="Creá reservas verificando la disponibilidad para evitar conflictos de fechas." textFill="#64748B" wrapText="true" />
-                                </VBox>
-                            </HBox>
-                        </VBox>
-                    </VBox>
-
-                    <VBox minWidth="260.0" prefWidth="300.0" spacing="12.0" style="-fx-background-color: linear-gradient(to bottom right, #24475A, #44778B); -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.15), 14, 0, 0, 3);">
-                        <padding>
-                            <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
-                        </padding>
-
-                        <Label style="-fx-font-size: 11px; -fx-font-weight: bold;" text="CONTROL DE CONCURRENCIA" textFill="#BFD7E0" />
-                        <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Reservas seguras" textFill="WHITE" />
-                        <Label style="-fx-font-size: 13px;" text="Las reservas se procesan de forma sincronizada, evitando que dos usuarios reserven la misma habitación al mismo tiempo." textFill="#E2EEF2" wrapText="true" />
-
-                        <Region VBox.vgrow="ALWAYS" />
-
-                        <HBox alignment="CENTER_LEFT" spacing="8.0" style="-fx-background-color: rgba(255,255,255,0.12); -fx-background-radius: 20;">
-                            <padding>
-                                <Insets bottom="6.0" left="12.0" right="12.0" top="6.0" />
-                            </padding>
-                            <Circle fill="#4ADE80" radius="4.0" />
-                            <Label style="-fx-font-size: 12px;" text="Sistema operativo" textFill="WHITE" />
-                        </HBox>
-                    </VBox>
-                </HBox>
-            </VBox>
+                </VBox>
+            </ScrollPane>
         </StackPane>
     </center>
 </BorderPane>

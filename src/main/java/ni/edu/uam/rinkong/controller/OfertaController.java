@@ -7,28 +7,39 @@ import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.util.StringConverter;
 
+import ni.edu.uam.rinkong.componentes.ComboBuscable;
+import ni.edu.uam.rinkong.componentes.Notificacion;
+import ni.edu.uam.rinkong.componentes.SelectorHora;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.service.HabitacionService;
+import ni.edu.uam.rinkong.servicioweb.FiltroOfertas;
+import ni.edu.uam.rinkong.servicioweb.FiltroOfertas.TipoFecha;
 import ni.edu.uam.rinkong.servicioweb.Oferta;
 import ni.edu.uam.rinkong.servicioweb.OfertaService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Ventana de ofertas.
  * - Las habitaciones se leen de PostgreSQL (Hibernate).
  * - Las ofertas se crean (POST) y se listan (GET) en Supabase, por el servicio web.
+ * - Los filtros (habitación, título, descuento y rango de fechas/horas) se envían a Supabase,
+ *   que devuelve solo las ofertas que los cumplen.
  */
 public class OfertaController {
 
-    // Formato utilizado para mostrar las fechas en la tabla
+    // Formatos utilizados para mostrar las fechas en la tabla
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final String TODAS = "Todas las habitaciones";
 
     @FXML
     private ComboBox<Habitacion> cmbHabitacion;
@@ -57,15 +68,44 @@ public class OfertaController {
     @FXML
     private TableColumn<Oferta, String> colHasta;
     @FXML
+    private TableColumn<Oferta, String> colCreada;
+    @FXML
     private Button btnRecargar;
     @FXML
     private Label lblMensaje;
+
+    // Filtros de la consulta a Supabase
+    @FXML
+    private ComboBox<Object> cmbFiltroHabitacion;
+    @FXML
+    private TextField txtFiltroTitulo;
+    @FXML
+    private TextField txtFiltroDescuento;
+    @FXML
+    private ComboBox<TipoFecha> cmbTipoFecha;
+    @FXML
+    private DatePicker dpFiltroDesde;
+    @FXML
+    private SelectorHora hrFiltroDesde;
+    @FXML
+    private DatePicker dpFiltroHasta;
+    @FXML
+    private SelectorHora hrFiltroHasta;
+    @FXML
+    private CheckBox chkSoloActivas;
+    @FXML
+    private Button btnAplicarFiltros;
+    @FXML
+    private Button btnQuitarFiltros;
 
     // Permiten utilizar los métodos de habitaciones y del servicio web de ofertas
     private final HabitacionService habitacionService = new HabitacionService();
     private OfertaService ofertaService;
 
     private final ObservableList<Oferta> ofertas = FXCollections.observableArrayList();
+
+    private ComboBuscable<Habitacion> buscadorHabitacion;
+    private ComboBuscable<Object> buscadorFiltroHabitacion;
 
     // Configura la tabla, los controles y carga los datos al abrir la ventana
     @FXML
@@ -75,20 +115,13 @@ public class OfertaController {
         colDescuento.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().descuento() + " %"));
         colDesde.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().vigenteDesde().format(FECHA)));
         colHasta.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().vigenteHasta().format(FECHA)));
+        colCreada.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().creadaEn() == null ? "" : d.getValue().creadaEn().format(FECHA_HORA)));
         tablaOfertas.setItems(ofertas);
 
-        // Define cómo se muestra cada habitación dentro del ComboBox
-        cmbHabitacion.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Habitacion h) {
-                return h == null ? "" : h.getNumero() + " - " + h.getTipo() + "  ($" + h.getPrecioNoche() + ")";
-            }
-
-            @Override
-            public Habitacion fromString(String texto) {
-                return null;
-            }
-        });
+        // ComboBox de habitación en el que se puede escribir para buscar
+        buscadorHabitacion = ComboBuscable.aplicar(cmbHabitacion,
+                h -> h.getNumero() + " - " + h.getTipo() + "  ($" + h.getPrecioNoche() + ")");
 
         // Vista previa del precio con descuento
         cmbHabitacion.valueProperty().addListener((obs, a, b) -> actualizarPrecio());
@@ -97,9 +130,18 @@ public class OfertaController {
         dpDesde.setValue(LocalDate.now());
         dpHasta.setValue(LocalDate.now().plusDays(7));
 
+        configurarFiltros();
+
         // Habitaciones: vienen de PostgreSQL
         try {
-            cmbHabitacion.setItems(FXCollections.observableArrayList(habitacionService.listar()));
+            List<Habitacion> habitaciones = habitacionService.listar();
+            buscadorHabitacion.setDatos(habitaciones);
+
+            List<Object> opciones = new ArrayList<>();
+            opciones.add(TODAS);
+            opciones.addAll(habitaciones);
+            buscadorFiltroHabitacion.setDatos(opciones);
+            buscadorFiltroHabitacion.seleccionar(TODAS);
         } catch (RuntimeException e) {
             mostrarError("No se pudieron cargar las habitaciones: " + e.getMessage());
         }
@@ -111,32 +153,97 @@ public class OfertaController {
         } catch (RuntimeException e) {
             btnGuardar.setDisable(true);
             btnRecargar.setDisable(true);
+            btnAplicarFiltros.setDisable(true);
             mostrarError(e.getMessage());
         }
     }
 
-    /** GET a Supabase: vuelve a traer la lista de ofertas. */
+    // Prepara los controles de filtro (habitación, tipo de fecha y horas)
+    private void configurarFiltros() {
+        buscadorFiltroHabitacion = ComboBuscable.aplicar(cmbFiltroHabitacion, valor ->
+                valor instanceof Habitacion h ? h.getNumero() + " - " + h.getTipo() : String.valueOf(valor));
+
+        cmbTipoFecha.setItems(FXCollections.observableArrayList(TipoFecha.values()));
+        cmbTipoFecha.setValue(TipoFecha.VIGENCIA);
+
+        hrFiltroDesde.setHora(LocalTime.MIDNIGHT);
+        hrFiltroHasta.setHora(LocalTime.of(23, 45));
+
+        // Las horas solo tienen sentido al filtrar por fecha de creación
+        cmbTipoFecha.valueProperty().addListener((obs, a, tipo) -> actualizarHoras());
+        actualizarHoras();
+
+        // Enter en los campos de texto aplica los filtros
+        txtFiltroTitulo.setOnAction(e -> AplicarFiltros());
+        txtFiltroDescuento.setOnAction(e -> AplicarFiltros());
+    }
+
+    private void actualizarHoras() {
+        boolean conHora = cmbTipoFecha.getValue() == TipoFecha.CREACION;
+        hrFiltroDesde.setDisable(!conHora);
+        hrFiltroHasta.setDisable(!conHora);
+    }
+
+    /** GET a Supabase con los filtros elegidos. */
     @FXML
     public void Recargar() {
+        FiltroOfertas filtro;
+        try {
+            filtro = leerFiltros();
+            filtro.validar();
+        } catch (RuntimeException e) {
+            mostrarError(e.getMessage());
+            return;
+        }
 
         // Task permite consultar el servicio web sin detener la interfaz
         Task<List<Oferta>> tarea = new Task<>() {
             @Override
             protected List<Oferta> call() {
-                return ofertaService.listar();
+                return ofertaService.listar(filtro);
             }
         };
 
-        tarea.setOnRunning(e -> lblMensaje.setText("Consultando ofertas en Supabase..."));
+        tarea.setOnRunning(e -> {
+            btnAplicarFiltros.setDisable(true);
+            lblMensaje.setText("Consultando ofertas en Supabase...");
+        });
 
         // Actualiza la tabla cuando termina la consulta
         tarea.setOnSucceeded(e -> {
+            btnAplicarFiltros.setDisable(false);
             ofertas.setAll(tarea.getValue());
-            lblMensaje.setText(ofertas.size() + " oferta(s) activas en Supabase");
+            lblMensaje.setText(ofertas.size() + " oferta(s) encontradas en Supabase" + describir(filtro));
         });
 
-        tarea.setOnFailed(e -> lblMensaje.setText(mensaje(tarea.getException())));
+        tarea.setOnFailed(e -> {
+            btnAplicarFiltros.setDisable(false);
+            lblMensaje.setText(mensaje(tarea.getException()));
+        });
         ejecutar(tarea);
+    }
+
+    /** Aplica los filtros (consulta de nuevo a Supabase). */
+    @FXML
+    public void AplicarFiltros() {
+        if (ofertaService != null) {
+            Recargar();
+        }
+    }
+
+    /** Quita los filtros y trae todas las ofertas activas. */
+    @FXML
+    public void QuitarFiltros() {
+        buscadorFiltroHabitacion.seleccionar(TODAS);
+        txtFiltroTitulo.clear();
+        txtFiltroDescuento.clear();
+        cmbTipoFecha.setValue(TipoFecha.VIGENCIA);
+        dpFiltroDesde.setValue(null);
+        dpFiltroHasta.setValue(null);
+        hrFiltroDesde.setHora(LocalTime.MIDNIGHT);
+        hrFiltroHasta.setHora(LocalTime.of(23, 45));
+        chkSoloActivas.setSelected(true);
+        AplicarFiltros();
     }
 
     /** POST a Supabase: envía la oferta nueva. */
@@ -168,6 +275,7 @@ public class OfertaController {
             btnGuardar.setDisable(false);
             Limpiar();
             lblMensaje.setText("Oferta \"" + tarea.getValue().titulo() + "\" guardada en Supabase");
+            Notificacion.exito(tablaOfertas, "Oferta \"" + tarea.getValue().titulo() + "\" guardada en Supabase");
             Recargar();
         });
 
@@ -181,13 +289,50 @@ public class OfertaController {
     // Limpia los campos y restablece las fechas del formulario
     @FXML
     public void Limpiar() {
-        cmbHabitacion.getSelectionModel().clearSelection();
-        cmbHabitacion.setValue(null);
+        buscadorHabitacion.limpiar();
         txtTitulo.clear();
         txtDescuento.clear();
         dpDesde.setValue(LocalDate.now());
         dpHasta.setValue(LocalDate.now().plusDays(7));
         lblPrecio.setText("");
+    }
+
+    // Lee los filtros de la pantalla
+    private FiltroOfertas leerFiltros() {
+        String habitacion = cmbFiltroHabitacion.getValue() instanceof Habitacion h ? h.getNumero() : null;
+
+        Integer descuentoMinimo = null;
+        String textoDescuento = txtFiltroDescuento.getText() == null ? "" : txtFiltroDescuento.getText().trim();
+        if (!textoDescuento.isEmpty()) {
+            try {
+                descuentoMinimo = Integer.parseInt(textoDescuento.replace("%", "").trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("El descuento mínimo debe ser un número entero (ej. 15)");
+            }
+        }
+
+        TipoFecha tipo = cmbTipoFecha.getValue() == null ? TipoFecha.VIGENCIA : cmbTipoFecha.getValue();
+        LocalDateTime desde = dpFiltroDesde.getValue() == null ? null
+                : dpFiltroDesde.getValue().atTime(tipo == TipoFecha.CREACION ? hrFiltroDesde.getHora() : LocalTime.MIN);
+        LocalDateTime hasta = dpFiltroHasta.getValue() == null ? null
+                : dpFiltroHasta.getValue().atTime(tipo == TipoFecha.CREACION ? hrFiltroHasta.getHora() : LocalTime.MAX);
+
+        return new FiltroOfertas(habitacion, txtFiltroTitulo.getText(), descuentoMinimo,
+                tipo, desde, hasta, chkSoloActivas.isSelected());
+    }
+
+    // Texto corto con los filtros aplicados, para el mensaje inferior
+    private String describir(FiltroOfertas filtro) {
+        List<String> partes = new ArrayList<>();
+        if (filtro.habitacionNumero() != null) partes.add("hab. " + filtro.habitacionNumero());
+        if (filtro.texto() != null && !filtro.texto().isBlank()) partes.add("título \"" + filtro.texto().strip() + "\"");
+        if (filtro.descuentoMinimo() != null) partes.add("desc. ≥ " + filtro.descuentoMinimo() + "%");
+        DateTimeFormatter formato = filtro.tipoFecha() == TipoFecha.CREACION ? FECHA_HORA : FECHA;
+        String sobre = filtro.tipoFecha() == TipoFecha.CREACION ? "creadas" : "vigentes";
+        if (filtro.desde() != null) partes.add(sobre + " desde " + filtro.desde().format(formato));
+        if (filtro.hasta() != null) partes.add(sobre + " hasta " + filtro.hasta().format(formato));
+        if (!filtro.soloActivas()) partes.add("incluye inactivas");
+        return partes.isEmpty() ? "" : " · Filtros: " + String.join(", ", partes);
     }
 
     // Obtiene los datos del formulario para crear una nueva oferta

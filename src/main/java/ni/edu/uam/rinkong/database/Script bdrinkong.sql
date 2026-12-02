@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS hotel.reserva (
     id_huesped BIGINT NOT NULL,
     fecha_entrada DATE NOT NULL,
     fecha_salida DATE NOT NULL,
+    hora_entrada TIME NOT NULL DEFAULT '14:00',   -- check-in
+    hora_salida TIME NOT NULL DEFAULT '12:00',    -- check-out
     fecha_reserva TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(30) NOT NULL DEFAULT 'Confirmada',
     CONSTRAINT fk_reserva_habitacion FOREIGN KEY (id_habitacion) REFERENCES hotel.habitacion(id_habitacion),
@@ -92,6 +94,7 @@ INSERT INTO hotel.huesped (nombre, apellido, telefono, correo, documento) VALUES
 
 -- Insercion de reservas
 -- Se enlazan por número de habitación y documento del huésped (no por ID).
+-- hora_entrada / hora_salida toman los valores por defecto (14:00 y 12:00).
 INSERT INTO hotel.reserva (id_habitacion, id_huesped, fecha_entrada, fecha_salida, fecha_reserva, estado)
 SELECT h.id_habitacion, g.id_huesped, v.entrada, v.salida, v.reservada, v.estado
 FROM (VALUES

@@ -1,31 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
+<?import ni.edu.uam.rinkong.componentes.SelectorHora?>
 
-<AnchorPane prefHeight="652.0" prefWidth="1039.0" style="-fx-background-color: linear-gradient(to bottom right, #DCEAF0, #EEF4F7); -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.OfertaController">
+<VBox prefHeight="720.0" prefWidth="1120.0" spacing="20.0" styleClass="modulo" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.OfertaController">
+    <padding>
+        <Insets bottom="24.0" left="30.0" right="30.0" top="22.0" />
+    </padding>
 
-    <children>
+    <!-- Encabezado -->
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <VBox spacing="4.0">
+            <Label styleClass="miga" text="INICIO  ›  OFERTAS" />
+            <Label styleClass="titulo-pagina" text="Ofertas del hotel" />
+            <Label styleClass="subtitulo" text="Las ofertas se guardan en la nube con el servicio web de Supabase" />
+        </VBox>
+        <Region HBox.hgrow="ALWAYS" />
+        <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" spacing="8.0" styleClass="chip">
+            <Circle fill="#3ECF8E" radius="4.0" />
+            <Label styleClass="chip-texto" text="Servicio web Supabase" />
+        </HBox>
+    </HBox>
 
-        <Label layoutX="30.0" layoutY="20.0" style="-fx-font-size: 11px; -fx-font-weight: bold;" text="INICIO  ›  OFERTAS" textFill="#94A3B8" />
+    <HBox spacing="20.0" VBox.vgrow="ALWAYS">
 
-        <Label layoutX="30.0" layoutY="43.0" style="-fx-font-size: 27px; -fx-font-weight: bold;" text="Ofertas del hotel" textFill="#1E3A4C" />
-
-        <Label layoutX="31.0" layoutY="87.0" style="-fx-font-size: 13px;" text="Las ofertas se guardan en la nube con el servicio web de Supabase" textFill="#64748B" />
-
-        <Pane layoutX="830.0" layoutY="29.0" prefHeight="42.0" prefWidth="179.0" style="-fx-background-color: white; -fx-background-radius: 22; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 8, 0, 0, 2);">
-            <children>
-                <Circle fill="#3ECF8E" layoutX="18.0" layoutY="21.0" radius="4.0" />
-                <Label layoutX="31.0" layoutY="13.0" style="-fx-font-size: 12px; -fx-font-weight: bold;" text="Servicio web Supabase" textFill="#1E3A4C" />
-            </children>
-        </Pane>
-
-        <Pane layoutX="30.0" layoutY="125.0" prefHeight="495.0" prefWidth="320.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 12, 0, 0, 3);">
-            <children>
-
-                <ImageView fitHeight="38.0" fitWidth="38.0" layoutX="22.0" layoutY="17.0" preserveRatio="true" smooth="true">
+        <!-- Formulario: nueva oferta -->
+        <VBox minWidth="290.0" prefWidth="320.0" spacing="8.0" styleClass="tarjeta">
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <ImageView fitHeight="38.0" fitWidth="38.0" preserveRatio="true" smooth="true">
                     <image>
                         <Image url="@img/logo.png" />
                     </image>
@@ -33,64 +39,120 @@
                         <Rectangle arcHeight="10.0" arcWidth="10.0" height="38.0" width="38.0" />
                     </clip>
                 </ImageView>
+                <VBox spacing="2.0">
+                    <Label styleClass="tarjeta-titulo" text="Nueva oferta" />
+                    <Label styleClass="tarjeta-subtitulo" text="Se enviará a Supabase al guardar" />
+                </VBox>
+            </HBox>
 
-                <Label layoutX="72.0" layoutY="17.0" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Nueva oferta" textFill="#1E3A4C" />
-                <Label layoutX="72.0" layoutY="40.0" style="-fx-font-size: 11px;" text="Se enviará a Supabase al guardar" textFill="#94A3B8" />
+            <Separator opacity="0.5">
+                <VBox.margin><Insets bottom="4.0" top="4.0" /></VBox.margin>
+            </Separator>
 
-                <Separator layoutX="22.0" layoutY="73.0" opacity="0.5" prefWidth="276.0" />
+            <Label styleClass="etiqueta-campo" text="HABITACIÓN" />
+            <ComboBox fx:id="cmbHabitacion" maxWidth="Infinity" promptText="Escriba o seleccione una habitación" styleClass="campo" />
 
-                <Label layoutX="22.0" layoutY="84.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="HABITACIÓN" textFill="#64748B" />
-                <ComboBox fx:id="cmbHabitacion" layoutX="22.0" layoutY="102.0" prefHeight="32.0" prefWidth="276.0" promptText="Seleccione una habitación" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+            <Label styleClass="etiqueta-campo" text="TÍTULO DE LA OFERTA" />
+            <TextField fx:id="txtTitulo" promptText="Ej. Fin de semana en Suite" styleClass="campo" />
 
-                <Label layoutX="22.0" layoutY="143.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="TÍTULO DE LA OFERTA" textFill="#64748B" />
-                <TextField fx:id="txtTitulo" layoutX="22.0" layoutY="161.0" prefHeight="32.0" prefWidth="276.0" promptText="Ej. Fin de semana en Suite" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+            <Label styleClass="etiqueta-campo" text="DESCUENTO (%)" />
+            <TextField fx:id="txtDescuento" promptText="Ej. 20" styleClass="campo" />
 
-                <Label layoutX="22.0" layoutY="202.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="DESCUENTO (%)" textFill="#64748B" />
-                <TextField fx:id="txtDescuento" layoutX="22.0" layoutY="220.0" prefHeight="32.0" prefWidth="276.0" promptText="Ej. 20" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+            <HBox spacing="12.0">
+                <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                    <Label styleClass="etiqueta-campo" text="VIGENTE DESDE" />
+                    <DatePicker fx:id="dpDesde" maxWidth="Infinity" styleClass="campo" />
+                </VBox>
+                <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                    <Label styleClass="etiqueta-campo" text="HASTA" />
+                    <DatePicker fx:id="dpHasta" maxWidth="Infinity" styleClass="campo" />
+                </VBox>
+            </HBox>
 
-                <Label layoutX="22.0" layoutY="261.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="VIGENTE DESDE" textFill="#64748B" />
-                <DatePicker fx:id="dpDesde" layoutX="22.0" layoutY="279.0" prefHeight="32.0" prefWidth="132.0" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+            <Label fx:id="lblPrecio" maxWidth="Infinity" minHeight="40.0" styleClass="precio-oferta" wrapText="true" />
 
-                <Label layoutX="166.0" layoutY="261.0" style="-fx-font-size: 10px; -fx-font-weight: bold;" text="HASTA" textFill="#64748B" />
-                <DatePicker fx:id="dpHasta" layoutX="166.0" layoutY="279.0" prefHeight="32.0" prefWidth="132.0" style="-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;" />
+            <Button fx:id="btnGuardar" maxWidth="Infinity" onAction="#Guardar" styleClass="boton,boton-primario" text="Guardar oferta en Supabase" />
+            <Button fx:id="btnLimpiar" maxWidth="Infinity" onAction="#Limpiar" styleClass="boton-secundario" text="Limpiar formulario" />
+        </VBox>
 
-                <Label fx:id="lblPrecio" layoutX="22.0" layoutY="322.0" prefHeight="40.0" prefWidth="276.0" style="-fx-font-size: 12px; -fx-font-weight: bold;" textFill="#2E9E5B" wrapText="true" />
+        <!-- Lista de ofertas con filtros -->
+        <VBox spacing="12.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <VBox spacing="2.0">
+                    <Label styleClass="tarjeta-titulo" text="Ofertas en Supabase" />
+                    <Label styleClass="tarjeta-subtitulo" text="Use los filtros para traer solo las ofertas que necesita (GET /rest/v1/ofertas)" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnRecargar" onAction="#Recargar" prefWidth="155.0" styleClass="boton-secundario" text="Recargar desde Supabase" />
+            </HBox>
 
-                <Button fx:id="btnGuardar" layoutX="22.0" layoutY="372.0" onAction="#Guardar" prefHeight="38.0" prefWidth="276.0" style="-fx-background-color: #44778B; -fx-background-radius: 8; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;" text="Guardar oferta en Supabase" />
+            <Separator opacity="0.5" />
 
-                <Button fx:id="btnLimpiar" layoutX="22.0" layoutY="420.0" onAction="#Limpiar" prefHeight="34.0" prefWidth="276.0" style="-fx-background-color: white; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #475569; -fx-font-size: 12px; -fx-cursor: hand;" text="Limpiar formulario" />
+            <!-- Filtros que se envían a Supabase -->
+            <GridPane hgap="12.0" vgap="10.0">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="33.3" />
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="33.3" />
+                    <ColumnConstraints hgrow="ALWAYS" percentWidth="33.4" />
+                </columnConstraints>
 
-            </children>
-        </Pane>
+                <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <Label styleClass="etiqueta-campo" text="HABITACIÓN" />
+                    <ComboBox fx:id="cmbFiltroHabitacion" maxWidth="Infinity" promptText="Todas" styleClass="campo" />
+                </VBox>
+                <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <Label styleClass="etiqueta-campo" text="TÍTULO CONTIENE" />
+                    <TextField fx:id="txtFiltroTitulo" promptText="Ej. suite" styleClass="campo" />
+                </VBox>
+                <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <Label styleClass="etiqueta-campo" text="DESCUENTO MÍNIMO (%)" />
+                    <TextField fx:id="txtFiltroDescuento" promptText="Ej. 15" styleClass="campo" />
+                </VBox>
 
-        <Pane layoutX="370.0" layoutY="125.0" prefHeight="495.0" prefWidth="650.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 12, 0, 0, 3);">
-            <children>
+                <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <Label styleClass="etiqueta-campo" text="RANGO DE FECHAS SOBRE" />
+                    <ComboBox fx:id="cmbTipoFecha" maxWidth="Infinity" styleClass="campo" />
+                </VBox>
+                <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <Label styleClass="etiqueta-campo" text="DESDE" />
+                    <HBox spacing="6.0">
+                        <DatePicker fx:id="dpFiltroDesde" maxWidth="Infinity" promptText="Sin límite" styleClass="campo" HBox.hgrow="ALWAYS" />
+                        <SelectorHora fx:id="hrFiltroDesde" minWidth="88.0" prefWidth="92.0" styleClass="campo" />
+                    </HBox>
+                </VBox>
+                <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                    <Label styleClass="etiqueta-campo" text="HASTA" />
+                    <HBox spacing="6.0">
+                        <DatePicker fx:id="dpFiltroHasta" maxWidth="Infinity" promptText="Sin límite" styleClass="campo" HBox.hgrow="ALWAYS" />
+                        <SelectorHora fx:id="hrFiltroHasta" minWidth="88.0" prefWidth="92.0" styleClass="campo" />
+                    </HBox>
+                </VBox>
 
-                <Label layoutX="22.0" layoutY="21.0" style="-fx-font-size: 17px; -fx-font-weight: bold;" text="Ofertas activas" textFill="#1E3A4C" />
-                <Label layoutX="22.0" layoutY="48.0" style="-fx-font-size: 11px;" text="Leídas desde Supabase (GET /rest/v1/ofertas)" textFill="#94A3B8" />
+                <CheckBox fx:id="chkSoloActivas" selected="true" styleClass="texto-leyenda" text="Solo ofertas activas" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                    <Button fx:id="btnQuitarFiltros" onAction="#QuitarFiltros" prefWidth="130.0" styleClass="boton-secundario" text="Quitar filtros" />
+                    <Button fx:id="btnAplicarFiltros" onAction="#AplicarFiltros" prefWidth="150.0" styleClass="boton,boton-exito" text="Aplicar filtros" />
+                </HBox>
+            </GridPane>
 
-                <Button fx:id="btnRecargar" layoutX="473.0" layoutY="24.0" onAction="#Recargar" prefHeight="32.0" prefWidth="155.0" style="-fx-background-color: white; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #475569; -fx-font-size: 11px; -fx-cursor: hand;" text="Recargar desde Supabase" />
+            <TableView fx:id="tablaOfertas" styleClass="tabla" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
+                </columnResizePolicy>
+                <columns>
+                    <TableColumn fx:id="colHabitacion" prefWidth="90.0" text="Habitación" />
+                    <TableColumn fx:id="colTitulo" prefWidth="210.0" text="Título" />
+                    <TableColumn fx:id="colDescuento" prefWidth="85.0" text="Descuento" />
+                    <TableColumn fx:id="colDesde" prefWidth="95.0" text="Desde" />
+                    <TableColumn fx:id="colHasta" prefWidth="95.0" text="Hasta" />
+                    <TableColumn fx:id="colCreada" prefWidth="130.0" text="Creada" />
+                </columns>
+                <placeholder>
+                    <Label text="No hay ofertas con esos filtros" />
+                </placeholder>
+            </TableView>
 
-                <Separator layoutX="22.0" layoutY="84.0" opacity="0.5" prefWidth="606.0" />
-
-                <TableView fx:id="tablaOfertas" layoutX="22.0" layoutY="100.0" prefHeight="340.0" prefWidth="606.0" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-font-size: 12px;">
-                    <columns>
-                        <TableColumn fx:id="colHabitacion" prefWidth="90.0" text="Habitación" />
-                        <TableColumn fx:id="colTitulo" prefWidth="215.0" text="Título" />
-                        <TableColumn fx:id="colDescuento" prefWidth="85.0" text="Descuento" />
-                        <TableColumn fx:id="colDesde" prefWidth="100.0" text="Desde" />
-                        <TableColumn fx:id="colHasta" prefWidth="100.0" text="Hasta" />
-                    </columns>
-                    <placeholder>
-                        <Label text="No hay ofertas activas" textFill="#94A3B8" />
-                    </placeholder>
-                </TableView>
-
-                <Label fx:id="lblMensaje" layoutX="24.0" layoutY="458.0" prefWidth="595.0" style="-fx-font-size: 12px;" textFill="#44778B" wrapText="true" />
-
-            </children>
-        </Pane>
-
-    </children>
-
-</AnchorPane>
+            <Label fx:id="lblMensaje" maxWidth="Infinity" styleClass="mensaje" wrapText="true" />
+        </VBox>
+    </HBox>
+</VBox>

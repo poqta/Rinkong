@@ -11,10 +11,16 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import ni.edu.uam.rinkong.componentes.BuscadorTabla;
+import ni.edu.uam.rinkong.componentes.ComboBuscable;
+import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.Insignias;
+import ni.edu.uam.rinkong.componentes.Notificacion;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.service.HabitacionService;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class HabitacionController {
 
@@ -48,11 +54,17 @@ public class HabitacionController {
     private Button btnLimpiar;
     @FXML
     private Label lblMensaje;
+    @FXML
+    private TextField txtBuscar;
+    @FXML
+    private Label lblConteo;
 
     // Permite utilizar los métodos de HabitacionService
     private final HabitacionService servicio = new HabitacionService();
     private final ObservableList<Habitacion> habitaciones = FXCollections.observableArrayList();
     private Habitacion seleccionada;
+    // ComboBox de estado en el que se puede escribir para buscar
+    private ComboBuscable<String> buscadorEstado;
 
     // Configura la tabla y carga las habitaciones al abrir la ventana
     @FXML
@@ -65,12 +77,17 @@ public class HabitacionController {
 
         // Agrega los estados disponibles al ComboBox
         if (cbEstado != null) {
-            cbEstado.setItems(FXCollections.observableArrayList("Disponible", "Ocupada", "Mantenimiento"));
+            buscadorEstado = ComboBuscable.aplicar(cbEstado, estado -> estado);
+            buscadorEstado.setDatos(List.of("Disponible", "Ocupada", "Mantenimiento"));
         }
 
         // Detecta cuando seleccionamos una habitación de la tabla
         if (tablaHabitaciones != null) {
             tablaHabitaciones.setItems(habitaciones);
+            // Búsqueda rápida y estado con insignia de color
+            BuscadorTabla.aplicar(tablaHabitaciones, habitaciones, txtBuscar, h ->
+                    h.getNumero() + " " + h.getTipo() + " " + h.getPrecioNoche() + " " + h.getEstado(), lblConteo);
+            Insignias.aplicar(colEstado);
             tablaHabitaciones.getSelectionModel().selectedItemProperty()
                     .addListener((observable, anterior, actual) -> seleccionar(actual));
         }
@@ -115,6 +132,13 @@ public class HabitacionController {
     public void Eliminar() {
         if (seleccionada == null) {
             mostrarError(new IllegalArgumentException("Seleccione una habitación"));
+            return;
+        }
+        if (!Dialogos.confirmar(tablaHabitaciones,
+                "¿Eliminar la habitación " + seleccionada.getNumero() + "?",
+                seleccionada.getTipo() + " · $" + seleccionada.getPrecioNoche() + " por noche"
+                        + "\n\nEsta acción no se puede deshacer.",
+                "Eliminar", true)) {
             return;
         }
         try {
@@ -166,7 +190,7 @@ public class HabitacionController {
         if (txtNumero != null) txtNumero.setText(habitacion.getNumero());
         if (txtTipo != null) txtTipo.setText(habitacion.getTipo());
         if (txtPrecio != null) txtPrecio.setText(habitacion.getPrecioNoche().toPlainString());
-        if (cbEstado != null) cbEstado.setValue(habitacion.getEstado());
+        if (buscadorEstado != null) buscadorEstado.seleccionar(habitacion.getEstado());
     }
 
     // Limpia los campos y elimina la selección de la tabla
@@ -176,12 +200,13 @@ public class HabitacionController {
         if (txtNumero != null) txtNumero.clear();
         if (txtTipo != null) txtTipo.clear();
         if (txtPrecio != null) txtPrecio.clear();
-        if (cbEstado != null) cbEstado.getSelectionModel().clearSelection();
+        if (buscadorEstado != null) buscadorEstado.limpiar();
         if (lblMensaje != null) lblMensaje.setText("");
     }
 
     private void mostrarMensaje(String mensaje) {
         if (lblMensaje != null) lblMensaje.setText(mensaje);
+        Notificacion.exito(tablaHabitaciones, mensaje);
     }
 
     // Muestra los errores en una alerta y en el mensaje de la ventana

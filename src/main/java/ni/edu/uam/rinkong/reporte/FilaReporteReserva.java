@@ -36,9 +36,9 @@ public class FilaReporteReserva {
         this.tipoHabitacion = reserva.getHabitacion().getTipo();
         this.huesped = reserva.getHuesped().getNombre() + " " + reserva.getHuesped().getApellido();
         this.documento = reserva.getHuesped().getDocumento();
-        // java.sql.Date para que Jasper pueda darle formato dd/MM/yyyy
-        this.fechaEntrada = java.sql.Date.valueOf(entrada);
-        this.fechaSalida = java.sql.Date.valueOf(salida);
+        // java.sql.Timestamp (fecha + hora de check-in/out) para que Jasper le dé formato dd/MM/yyyy HH:mm
+        this.fechaEntrada = java.sql.Timestamp.valueOf(reserva.getEntrada());
+        this.fechaSalida = java.sql.Timestamp.valueOf(reserva.getSalida());
         this.noches = cantidadNoches;
         this.precioNoche = precio;
         this.total = precio.multiply(BigDecimal.valueOf(cantidadNoches));

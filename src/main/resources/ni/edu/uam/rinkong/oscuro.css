@@ -1,0 +1,86 @@
+/*
+ * Rinkong · Modo oscuro.
+ *
+ * Se agrega encima de estilos.css: solo cambia las variables de color.
+ * Las variables -fx-* son las de Modena (el tema de JavaFX) y oscurecen
+ * los controles estándar: listas, calendario, diálogos, etc.
+ */
+
+.root {
+    -fx-base: #17212E;
+    -fx-background: #0E1621;
+    -fx-control-inner-background: #17212E;
+    -fx-control-inner-background-alt: #1B2735;
+    -fx-accent: #3B7EA1;
+    -fx-focus-color: #D4AF6A;
+    -fx-faint-focus-color: #D4AF6A22;
+    -fx-selection-bar-non-focused: #263445;
+    -fx-box-border: #263445;
+    -fx-text-box-border: #263445;
+
+    -rk-fondo-app: #0E1621;
+    -rk-tarjeta: #17212E;
+    -rk-tarjeta-hover: #1B2735;
+    -rk-campo: #111A25;
+    -rk-borde: #263445;
+    -rk-borde-fuerte: #34465B;
+    -rk-titulo: #F1EDE4;
+    -rk-texto: #E5E7EB;
+    -rk-texto-2: #9CA3AF;
+    -rk-texto-3: #6B7280;
+    -rk-texto-boton-sec: #D1D5DB;
+    -rk-primario: #3B7EA1;
+    -rk-primario-hover: #336E8D;
+    -rk-primario-texto: #8EC3DD;
+    -rk-primario-suave: #1C3245;
+    -rk-acento: #D4AF6A;
+    -rk-acento-suave: #2A2519;
+    -rk-oscuro: #2C3D52;
+    -rk-info-fondo: #111A25;
+    -rk-info-texto: #D1D5DB;
+    -rk-sombra: rgba(0, 0, 0, 0.35);
+    -rk-sombra-fuerte: rgba(0, 0, 0, 0.55);
+    -rk-fila-hover: #1B2735;
+    -rk-fila-sel: #1A2736;
+    -rk-cabecera-tabla: #131C28;
+}
+
+.precio-oferta {
+    -fx-text-fill: #6FD3A8;
+}
+
+.sidebar {
+    -fx-background-color: linear-gradient(to bottom, #09121B, #0E1C2A);
+}
+
+.destacada {
+    -fx-background-color: linear-gradient(to bottom right, #10243A, #1C4561);
+}
+
+.badge-confirmada,
+.tabla .table-row-cell .label.badge-confirmada { -fx-background-color: #234A66; -fx-text-fill: #A9D3E8; }
+.badge-finalizada,
+.tabla .table-row-cell .label.badge-finalizada { -fx-background-color: #16342A; -fx-text-fill: #6FD3A8; }
+.badge-cancelada,
+.tabla .table-row-cell .label.badge-cancelada { -fx-background-color: #3A1F1D; -fx-text-fill: #F2A49D; }
+.badge-disponible,
+.tabla .table-row-cell .label.badge-disponible { -fx-background-color: #16342A; -fx-text-fill: #6FD3A8; }
+.badge-ocupada,
+.tabla .table-row-cell .label.badge-ocupada { -fx-background-color: #2A2519; -fx-text-fill: #E3C489; }
+.badge-reservada,
+.tabla .table-row-cell .label.badge-reservada { -fx-background-color: #262040; -fx-text-fill: #B9AEEA; }
+.badge-mantenimiento,
+.tabla .table-row-cell .label.badge-mantenimiento { -fx-background-color: #242A33; -fx-text-fill: #B4B0A8; }
+
+.kpi-azul    .kpi-icono-caja { -fx-background-color: #1C3245; }
+.kpi-azul    .icono          { -fx-background-color: #8EC3DD; }
+.kpi-dorado  .kpi-icono-caja { -fx-background-color: #2A2519; }
+.kpi-dorado  .icono          { -fx-background-color: #E3C489; }
+.kpi-verde   .kpi-icono-caja { -fx-background-color: #16342A; }
+.kpi-verde   .icono          { -fx-background-color: #6FD3A8; }
+.kpi-morado  .kpi-icono-caja { -fx-background-color: #262040; }
+.kpi-morado  .icono          { -fx-background-color: #B9AEEA; }
+
+.tile-disponible    .tile-estado { -fx-text-fill: #6FD3A8; }
+.tile-ocupada       .tile-estado { -fx-text-fill: #E3C489; }
+.tile-mantenimiento .tile-estado { -fx-text-fill: #B4B0A8; }

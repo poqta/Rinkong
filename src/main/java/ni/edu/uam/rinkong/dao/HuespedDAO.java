@@ -8,9 +8,13 @@ import ni.edu.uam.rinkong.model.Huesped;
 
 import java.util.List;
 
+/**
+ * DAO responsable de las operaciones CRUD de huéspedes.
+ */
 public class HuespedDAO {
-
-    // Guarda un nuevo huesped
+    /**
+     * Guarda una entidad nueva.
+     */
     public void guardar(Huesped huesped) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -33,8 +37,9 @@ public class HuespedDAO {
             em.close();
         }
     }
-
-    // Lista todos los huespedes
+    /**
+     * Lista todas las entidades.
+     */
     public List<Huesped> listar() {
         EntityManager em = JPAUtil.getEntityManager();
 
@@ -48,8 +53,9 @@ public class HuespedDAO {
             em.close();
         }
     }
-
-    // Busca un huesped por su ID
+    /**
+     * Busca una entidad por su identificador.
+     */
     public Huesped buscarPorId(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
 
@@ -60,8 +66,9 @@ public class HuespedDAO {
             em.close();
         }
     }
-
-    // Actualiza un huesped existente
+    /**
+     * Actualiza una entidad existente.
+     */
     public void actualizar(Huesped huesped) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -82,8 +89,9 @@ public class HuespedDAO {
             em.close();
         }
     }
-
-    // Elimina un huesped por su ID
+    /**
+     * Elimina una entidad por su identificador.
+     */
     public void eliminar(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();

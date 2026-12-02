@@ -43,6 +43,8 @@ public class ReporteHabitacionService {
     private JasperReport plantillaCompilada;
 
     /**
+     * Genera el PDF directamente, sin vista previa.
+     *
      * @param habitaciones        todas las habitaciones
      * @param reservasConfirmadas todas las reservas con estado "Confirmada"
      * @param totalHuespedes      cantidad de huéspedes registrados
@@ -50,11 +52,37 @@ public class ReporteHabitacionService {
      */
     public Path generarPdf(List<Habitacion> habitaciones, List<Reserva> reservasConfirmadas,
                            int totalHuespedes, Path destino) {
-        if (habitaciones == null || habitaciones.isEmpty()) {
-            throw new IllegalArgumentException("No hay habitaciones registradas");
-        }
         if (destino == null) {
             throw new IllegalArgumentException("Seleccione dónde guardar el reporte");
+        }
+        JasperPrint impresion = llenar(habitaciones, reservasConfirmadas, totalHuespedes);
+        try {
+            Path carpeta = destino.toAbsolutePath().getParent();
+            if (carpeta != null) {
+                Files.createDirectories(carpeta);
+            }
+
+            // Exporta el reporte generado a un archivo PDF
+            JasperExportManager.exportReportToPdfFile(impresion, destino.toString());
+            return destino;
+
+        } catch (JRException | IOException e) {
+            throw new IllegalStateException("No se pudo generar el reporte: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Llena la plantilla con los datos y devuelve el reporte listo para mostrarse
+     * en el visor (vista previa) o exportarse a PDF.
+     *
+     * @param habitaciones        todas las habitaciones
+     * @param reservasConfirmadas todas las reservas con estado "Confirmada"
+     * @param totalHuespedes      cantidad de huéspedes registrados
+     */
+    public JasperPrint llenar(List<Habitacion> habitaciones, List<Reserva> reservasConfirmadas,
+                              int totalHuespedes) {
+        if (habitaciones == null || habitaciones.isEmpty()) {
+            throw new IllegalArgumentException("No hay habitaciones registradas");
         }
 
         LocalDate hoy = LocalDate.now();
@@ -130,19 +158,9 @@ public class ReporteHabitacionService {
 
         try {
             // Llena la plantilla con los parámetros y la lista de habitaciones
-            JasperPrint impresion = JasperFillManager.fillReport(
+            return JasperFillManager.fillReport(
                     plantilla(), parametros, new JRBeanCollectionDataSource(filas));
-
-            Path carpeta = destino.toAbsolutePath().getParent();
-            if (carpeta != null) {
-                Files.createDirectories(carpeta);
-            }
-
-            // Exporta el reporte generado a un archivo PDF
-            JasperExportManager.exportReportToPdfFile(impresion, destino.toString());
-            return destino;
-
-        } catch (JRException | IOException e) {
+        } catch (JRException e) {
             throw new IllegalStateException("No se pudo generar el reporte: " + e.getMessage(), e);
         }
     }

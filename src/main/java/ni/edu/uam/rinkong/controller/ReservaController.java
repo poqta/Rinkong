@@ -6,8 +6,12 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.util.StringConverter;
-
+import ni.edu.uam.rinkong.componentes.BuscadorTabla;
+import ni.edu.uam.rinkong.componentes.ComboBuscable;
+import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.Insignias;
+import ni.edu.uam.rinkong.componentes.Notificacion;
+import ni.edu.uam.rinkong.componentes.SelectorHora;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.model.Huesped;
 import ni.edu.uam.rinkong.model.Reserva;
@@ -21,10 +25,15 @@ import ni.edu.uam.rinkong.servicioweb.OfertaService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 public class ReservaController {
+
+    // Formato de fecha y hora en la tabla (ej. 01/12/2026 14:00)
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @FXML
     private ComboBox<Habitacion> cmbHabitacion;
@@ -34,6 +43,10 @@ public class ReservaController {
     private DatePicker dpFechaEntrada;
     @FXML
     private DatePicker dpFechaSalida;
+    @FXML
+    private SelectorHora hrEntrada;
+    @FXML
+    private SelectorHora hrSalida;
     @FXML
     private ComboBox<String> cmbEstado;
     @FXML
@@ -45,9 +58,9 @@ public class ReservaController {
     @FXML
     private TableColumn<Reserva, String> colHuesped;
     @FXML
-    private TableColumn<Reserva, LocalDate> colFechaEntrada;
+    private TableColumn<Reserva, String> colFechaEntrada;
     @FXML
-    private TableColumn<Reserva, LocalDate> colFechaSalida;
+    private TableColumn<Reserva, String> colFechaSalida;
     @FXML
     private TableColumn<Reserva, String> colEstado;
     @FXML
@@ -64,6 +77,10 @@ public class ReservaController {
     private Label lblMensaje;
     @FXML
     private Label lblCuenta;
+    @FXML
+    private TextField txtBuscar;
+    @FXML
+    private Label lblConteo;
 
     // Permite usar los métodos de los Service para trabajar con reservas, habitaciones y huéspedes
     private final ReservaService servicio = new ReservaService();
@@ -74,6 +91,10 @@ public class ReservaController {
             FXCollections.observableArrayList();
 
     private Reserva seleccionada;
+
+    // ComboBox de habitación y huésped en los que se puede escribir para buscar
+    private ComboBuscable<Habitacion> buscadorHabitacion;
+    private ComboBuscable<Huesped> buscadorHuesped;
 
     // Servicio web de Supabase (ofertas). Si no se puede crear, la cuenta sale sin descuento.
     private OfertaService ofertaService;
@@ -96,11 +117,18 @@ public class ReservaController {
                         datos.getValue().getHuesped().getNombre() + " " +
                                 datos.getValue().getHuesped().getApellido()));
 
-        colFechaEntrada.setCellValueFactory(
-                new PropertyValueFactory<>("fechaEntrada"));
+        // Fecha y hora de check-in / check-out
+        colFechaEntrada.setCellValueFactory(datos ->
+                new javafx.beans.property.SimpleStringProperty(
+                        formatear(datos.getValue().getEntrada())));
 
-        colFechaSalida.setCellValueFactory(
-                new PropertyValueFactory<>("fechaSalida"));
+        colFechaSalida.setCellValueFactory(datos ->
+                new javafx.beans.property.SimpleStringProperty(
+                        formatear(datos.getValue().getSalida())));
+
+        // Horas habituales del hotel; se pueden cambiar en cada reserva
+        hrEntrada.setHora(Reserva.HORA_ENTRADA_PREDETERMINADA);
+        hrSalida.setHora(Reserva.HORA_SALIDA_PREDETERMINADA);
 
         colEstado.setCellValueFactory(
                 new PropertyValueFactory<>("estado"));
@@ -115,6 +143,15 @@ public class ReservaController {
         configurarCombos();
 
         tablaReservas.setItems(reservas);
+
+        // Búsqueda rápida sobre la tabla y estado con insignia de color
+        BuscadorTabla.aplicar(tablaReservas, reservas, txtBuscar, r ->
+                r.getIdReserva() + " " + r.getHabitacion().getNumero() + " " + r.getHabitacion().getTipo()
+                        + " " + r.getHuesped().getNombre() + " " + r.getHuesped().getApellido()
+                        + " " + r.getHuesped().getDocumento() + " " + r.getEstado()
+                        + " " + formatear(r.getEntrada()) + " " + formatear(r.getSalida()),
+                lblConteo);
+        Insignias.aplicar(colEstado);
 
         // Al seleccionar una fila, coloca sus datos en el formulario
         tablaReservas.getSelectionModel().selectedItemProperty()
@@ -205,52 +242,22 @@ public class ReservaController {
         hilo.start();
     }
 
-    // Define cómo se muestran las habitaciones y los huéspedes en las listas
+    // Define cómo se muestran (y se buscan) las habitaciones y los huéspedes en las listas
     private void configurarCombos() {
+        buscadorHabitacion = ComboBuscable.aplicar(cmbHabitacion,
+                habitacion -> habitacion.getNumero() + " - " + habitacion.getTipo());
 
-        cmbHabitacion.setConverter(new StringConverter<>() {
-
-            @Override
-            public String toString(Habitacion habitacion) {
-                if (habitacion == null) return "";
-
-                return habitacion.getNumero() + " - " +
-                        habitacion.getTipo();
-            }
-
-            @Override
-            public Habitacion fromString(String texto) {
-                return null;
-            }
-        });
-
-        cmbHuesped.setConverter(new StringConverter<>() {
-
-            @Override
-            public String toString(Huesped huesped) {
-                if (huesped == null) return "";
-
-                return huesped.getNombre() + " " +
-                        huesped.getApellido();
-            }
-
-            @Override
-            public Huesped fromString(String texto) {
-                return null;
-            }
-        });
+        // Se incluye el documento para poder buscar también por él
+        buscadorHuesped = ComboBuscable.aplicar(cmbHuesped,
+                huesped -> huesped.getNombre() + " " + huesped.getApellido()
+                        + " (" + huesped.getDocumento() + ")");
     }
 
     // Consulta los registros de PostgreSQL y actualiza los controles
     private void cargarDatos() {
         try {
-            cmbHabitacion.setItems(FXCollections.observableArrayList(
-                    habitacionService.listar()
-            ));
-
-            cmbHuesped.setItems(FXCollections.observableArrayList(
-                    huespedService.listar()
-            ));
+            buscadorHabitacion.setDatos(habitacionService.listar());
+            buscadorHuesped.setDatos(huespedService.listar());
 
             reservas.setAll(servicio.listar());
 
@@ -325,6 +332,13 @@ public class ReservaController {
                         "Solo se pueden cancelar reservas confirmadas");
             }
 
+            if (!Dialogos.confirmar(tablaReservas,
+                    "¿Cancelar la reserva #" + seleccionada.getIdReserva() + "?",
+                    describir(seleccionada) + "\n\nLa reserva quedará como Cancelada y la habitación se liberará.",
+                    "Cancelar reserva", true)) {
+                return;
+            }
+
             servicio.cancelar(seleccionada.getIdReserva());
 
             limpiarFormulario();
@@ -350,6 +364,13 @@ public class ReservaController {
             if (!"Confirmada".equals(seleccionada.getEstado())) {
                 throw new IllegalArgumentException(
                         "Solo se pueden finalizar reservas confirmadas");
+            }
+
+            if (!Dialogos.confirmar(tablaReservas,
+                    "¿Hacer el check-out de la reserva #" + seleccionada.getIdReserva() + "?",
+                    describir(seleccionada) + "\n\nLa reserva quedará como Finalizada.",
+                    "Hacer check-out", false)) {
+                return;
             }
 
             servicio.finalizar(seleccionada.getIdReserva());
@@ -396,7 +417,9 @@ public class ReservaController {
                     "La fecha de salida debe ser posterior a la entrada");
         }
 
-        return new Reserva(habitacion, huesped, entrada, salida);
+        return new Reserva(habitacion, huesped,
+                entrada, hrEntrada.getHora(),
+                salida, hrSalida.getHora());
     }
 
     // Muestra en el formulario la reserva seleccionada en la tabla
@@ -406,11 +429,15 @@ public class ReservaController {
 
         if (reserva == null) return;
 
-        cmbHabitacion.setValue(reserva.getHabitacion());
-        cmbHuesped.setValue(reserva.getHuesped());
+        buscadorHabitacion.seleccionar(buscarPorId(buscadorHabitacion,
+                reserva.getHabitacion(), Habitacion::getIdHabitacion));
+        buscadorHuesped.seleccionar(buscarPorId(buscadorHuesped,
+                reserva.getHuesped(), Huesped::getIdHuesped));
 
         dpFechaEntrada.setValue(reserva.getFechaEntrada());
         dpFechaSalida.setValue(reserva.getFechaSalida());
+        hrEntrada.setHora(reserva.getHoraEntrada());
+        hrSalida.setHora(reserva.getHoraSalida());
 
         cmbEstado.setValue(reserva.getEstado());
     }
@@ -422,19 +449,63 @@ public class ReservaController {
 
         tablaReservas.getSelectionModel().clearSelection();
 
-        cmbHabitacion.getSelectionModel().clearSelection();
-        cmbHuesped.getSelectionModel().clearSelection();
+        buscadorHabitacion.limpiar();
+        buscadorHuesped.limpiar();
 
         dpFechaEntrada.setValue(null);
         dpFechaSalida.setValue(null);
+        hrEntrada.setHora(Reserva.HORA_ENTRADA_PREDETERMINADA);
+        hrSalida.setHora(Reserva.HORA_SALIDA_PREDETERMINADA);
 
         cmbEstado.setValue("Confirmada");
 
         lblMensaje.setText("");
     }
 
+    // Devuelve el elemento de la lista con el mismo id (para que quede seleccionado en el ComboBox)
+    private static <T> T buscarPorId(ComboBuscable<T> buscador, T valor,
+                                     java.util.function.Function<T, Long> id) {
+        if (valor == null) return null;
+        Long buscado = id.apply(valor);
+        return buscador.getDatos().stream()
+                .filter(item -> buscado != null && buscado.equals(id.apply(item)))
+                .findFirst()
+                .orElse(valor);
+    }
+
+    private static String formatear(LocalDateTime fechaHora) {
+        return fechaHora == null ? "" : fechaHora.format(FECHA_HORA);
+    }
+
     private void mostrarMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
+        Notificacion.exito(tablaReservas, mensaje);
+    }
+
+    // Texto corto de una reserva para los diálogos de confirmación
+    private static String describir(Reserva r) {
+        return r.getHuesped().getNombre() + " " + r.getHuesped().getApellido()
+                + " · Hab. " + r.getHabitacion().getNumero()
+                + "\n" + formatear(r.getEntrada()) + "  →  " + formatear(r.getSalida());
+    }
+
+    /** Abre el formulario con una habitación ya elegida (desde el mapa del panel de inicio). */
+    public void preseleccionarHabitacion(Habitacion habitacion) {
+        limpiarFormulario();
+        buscadorHabitacion.seleccionar(buscarPorId(buscadorHabitacion, habitacion, Habitacion::getIdHabitacion));
+        mostrarMensaje("Habitación " + habitacion.getNumero() + " seleccionada: elija el huésped y las fechas");
+        javafx.application.Platform.runLater(() -> cmbHuesped.getEditor().requestFocus());
+    }
+
+    /** Selecciona en la tabla la reserva indicada (desde "Próximas llegadas"). */
+    public void seleccionarReserva(Long idReserva) {
+        for (Reserva r : tablaReservas.getItems()) {
+            if (r.getIdReserva().equals(idReserva)) {
+                tablaReservas.getSelectionModel().select(r);
+                tablaReservas.scrollTo(r);
+                return;
+            }
+        }
     }
 
     // Muestra los errores mediante una alerta y un mensaje en la ventana

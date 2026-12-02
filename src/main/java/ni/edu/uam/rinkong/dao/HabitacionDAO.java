@@ -7,9 +7,13 @@ import ni.edu.uam.rinkong.model.Habitacion;
 
 import java.util.List;
 
+/**
+ * DAO responsable de las operaciones CRUD de habitaciones.
+ */
 public class HabitacionDAO {
-
-    // Guarda una nueva habitacion
+    /**
+     * Guarda una entidad nueva.
+     */
     public void guardar(Habitacion habitacion) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -32,8 +36,9 @@ public class HabitacionDAO {
             em.close();
         }
     }
-
-    // Lista todas las habitaciones
+    /**
+     * Lista todas las entidades.
+     */
     public List<Habitacion> listar() {
         EntityManager em = JPAUtil.getEntityManager();
 
@@ -47,8 +52,9 @@ public class HabitacionDAO {
             em.close();
         }
     }
-
-    // Busca una habitacion por su ID
+    /**
+     * Busca una entidad por su identificador.
+     */
     public Habitacion buscarPorId(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
 
@@ -59,8 +65,9 @@ public class HabitacionDAO {
             em.close();
         }
     }
-
-    // Actualiza una habitacion existente
+    /**
+     * Actualiza una entidad existente.
+     */
     public void actualizar(Habitacion habitacion) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -81,8 +88,9 @@ public class HabitacionDAO {
             em.close();
         }
     }
-
-    // Elimina una habitacion por su ID
+    /**
+     * Elimina una entidad por su identificador.
+     */
     public void eliminar(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();

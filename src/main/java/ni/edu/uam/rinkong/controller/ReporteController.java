@@ -7,10 +7,12 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.FileChooser;
 import javafx.stage.Window;
-import javafx.util.StringConverter;
 
+import net.sf.jasperreports.engine.JasperPrint;
+import ni.edu.uam.rinkong.componentes.ComboBuscable;
+import ni.edu.uam.rinkong.componentes.Insignias;
+import ni.edu.uam.rinkong.componentes.VisorReporte;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.model.Huesped;
 import ni.edu.uam.rinkong.model.Reserva;
@@ -20,19 +22,16 @@ import ni.edu.uam.rinkong.service.HabitacionService;
 import ni.edu.uam.rinkong.service.HuespedService;
 import ni.edu.uam.rinkong.service.ReservaService;
 
-import java.awt.Desktop;
-import java.io.File;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Ventana de reportes: el usuario filtra las reservas (por huésped, habitación, estado y fechas),
- * ve la vista previa en la tabla y genera el PDF en la carpeta que elija.
+ * ve la vista previa en la tabla, abre el reporte en el visor de JasperReports para revisar
+ * los datos y, desde el visor, lo guarda en PDF en la carpeta que elija.
  */
 public class ReporteController {
 
@@ -41,6 +40,7 @@ public class ReporteController {
     private static final String TODOS_HUESPEDES = "Todos los huéspedes";
     private static final String TODAS_HABITACIONES = "Todas las habitaciones";
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @FXML
     private ComboBox<Object> cmbHuesped;
@@ -61,9 +61,9 @@ public class ReporteController {
     @FXML
     private TableColumn<Reserva, String> colHuesped;
     @FXML
-    private TableColumn<Reserva, LocalDate> colEntrada;
+    private TableColumn<Reserva, String> colEntrada;
     @FXML
-    private TableColumn<Reserva, LocalDate> colSalida;
+    private TableColumn<Reserva, String> colSalida;
     @FXML
     private TableColumn<Reserva, String> colEstado;
     @FXML
@@ -84,6 +84,11 @@ public class ReporteController {
 
     private final ObservableList<Reserva> resultados = FXCollections.observableArrayList();
 
+    // ComboBox en los que se puede escribir para buscar
+    private ComboBuscable<Object> buscadorHuesped;
+    private ComboBuscable<Object> buscadorHabitacion;
+    private ComboBuscable<String> buscadorEstado;
+
     // Configura la vista previa y carga las opciones de filtros al abrir la ventana
     @FXML
     public void initialize() {
@@ -93,60 +98,49 @@ public class ReporteController {
         colHuesped.setCellValueFactory(datos ->
                 new SimpleStringProperty(datos.getValue().getHuesped().getNombre() + " "
                         + datos.getValue().getHuesped().getApellido()));
-        colEntrada.setCellValueFactory(new PropertyValueFactory<>("fechaEntrada"));
-        colSalida.setCellValueFactory(new PropertyValueFactory<>("fechaSalida"));
+        // Fecha y hora de check-in / check-out
+        colEntrada.setCellValueFactory(datos ->
+                new SimpleStringProperty(datos.getValue().getEntrada().format(FECHA_HORA)));
+        colSalida.setCellValueFactory(datos ->
+                new SimpleStringProperty(datos.getValue().getSalida().format(FECHA_HORA)));
         colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        Insignias.aplicar(colEstado);
         tablaReporte.setItems(resultados);
 
-        cmbEstado.setItems(FXCollections.observableArrayList(TODOS, "Confirmada", "Cancelada", "Finalizada"));
-        cmbEstado.setValue(TODOS);
+        buscadorEstado = ComboBuscable.aplicar(cmbEstado, estado -> estado);
+        buscadorEstado.setDatos(List.of(TODOS, "Confirmada", "Cancelada", "Finalizada"));
+        buscadorEstado.seleccionar(TODOS);
 
-        // Muestra el nombre y documento del huésped en el ComboBox
-        cmbHuesped.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Object valor) {
-                if (valor instanceof Huesped huesped) {
-                    return huesped.getNombre() + " " + huesped.getApellido()
-                            + " (" + huesped.getDocumento() + ")";
-                }
-                return valor == null ? "" : valor.toString();
+        // Muestra el nombre y documento del huésped (se puede buscar por cualquiera de los dos)
+        buscadorHuesped = ComboBuscable.aplicar(cmbHuesped, valor -> {
+            if (valor instanceof Huesped huesped) {
+                return huesped.getNombre() + " " + huesped.getApellido()
+                        + " (" + huesped.getDocumento() + ")";
             }
-
-            @Override
-            public Object fromString(String texto) {
-                return null;
-            }
+            return String.valueOf(valor);
         });
 
-        // Muestra número y tipo de habitación en el ComboBox
-        cmbHabitacion.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Object valor) {
-                if (valor instanceof Habitacion habitacion) {
-                    return habitacion.getNumero() + " - " + habitacion.getTipo();
-                }
-                return valor == null ? "" : valor.toString();
+        // Muestra número y tipo de habitación
+        buscadorHabitacion = ComboBuscable.aplicar(cmbHabitacion, valor -> {
+            if (valor instanceof Habitacion habitacion) {
+                return habitacion.getNumero() + " - " + habitacion.getTipo();
             }
-
-            @Override
-            public Object fromString(String texto) {
-                return null;
-            }
+            return String.valueOf(valor);
         });
 
         try {
             // Se agrega "Todos" antes de los registros para poder quitar cada filtro
-            ObservableList<Object> huespedes = FXCollections.observableArrayList();
+            List<Object> huespedes = new ArrayList<>();
             huespedes.add(TODOS_HUESPEDES);
             huespedes.addAll(huespedService.listar());
-            cmbHuesped.setItems(huespedes);
-            cmbHuesped.setValue(TODOS_HUESPEDES);
+            buscadorHuesped.setDatos(huespedes);
+            buscadorHuesped.seleccionar(TODOS_HUESPEDES);
 
-            ObservableList<Object> habitaciones = FXCollections.observableArrayList();
+            List<Object> habitaciones = new ArrayList<>();
             habitaciones.add(TODAS_HABITACIONES);
             habitaciones.addAll(habitacionService.listar());
-            cmbHabitacion.setItems(habitaciones);
-            cmbHabitacion.setValue(TODAS_HABITACIONES);
+            buscadorHabitacion.setDatos(habitaciones);
+            buscadorHabitacion.seleccionar(TODAS_HABITACIONES);
 
             Buscar();
         } catch (RuntimeException e) {
@@ -169,15 +163,15 @@ public class ReporteController {
     /** Quita todos los filtros: muestra todas las reservas. */
     @FXML
     public void LimpiarFiltros() {
-        cmbHuesped.setValue(TODOS_HUESPEDES);
-        cmbHabitacion.setValue(TODAS_HABITACIONES);
-        cmbEstado.setValue(TODOS);
+        buscadorHuesped.seleccionar(TODOS_HUESPEDES);
+        buscadorHabitacion.seleccionar(TODAS_HABITACIONES);
+        buscadorEstado.seleccionar(TODOS);
         dpDesde.setValue(null);
         dpHasta.setValue(null);
         Buscar();
     }
 
-    /** Pide dónde guardar el PDF y lo genera con JasperReports. */
+    /** Llena el reporte de reservas con JasperReports y lo abre en el visor (antes del PDF). */
     @FXML
     public void GenerarPdf() {
         List<Reserva> reservas;
@@ -198,8 +192,8 @@ public class ReporteController {
 
         // Pasa las reservas filtradas y su descripción al generador del reporte
         final String descripcion = describirFiltros();
-        guardarPdf("Reporte_Reservas",
-                destino -> reporteService.generarPdf(reservas, descripcion, destino));
+        abrirVisor("Reporte de reservas", "Reporte_Reservas",
+                () -> reporteService.llenar(reservas, descripcion));
     }
 
     /**
@@ -225,55 +219,36 @@ public class ReporteController {
             return;
         }
 
-        guardarPdf("Reporte_Habitaciones",
-                destino -> reporteHabitacionService.generarPdf(habitaciones, confirmadas, totalHuespedes, destino));
+        abrirVisor("Reporte de habitaciones", "Reporte_Habitaciones",
+                () -> reporteHabitacionService.llenar(habitaciones, confirmadas, totalHuespedes));
     }
 
     /**
-     * Pide al usuario dónde guardar el PDF y lo genera en segundo plano
-     * (así la ventana no se congela mientras JasperReports trabaja).
+     * Llena el reporte en segundo plano (así la ventana no se congela mientras JasperReports
+     * trabaja) y lo muestra en el visor. Desde el visor el usuario decide si guarda el PDF.
      */
-    private void guardarPdf(String nombreBase, Function<Path, Path> generador) {
-        // Deja que el usuario elija el nombre y la ubicación del PDF
-        FileChooser selector = new FileChooser();
-        selector.setTitle("Guardar reporte");
-        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Documento PDF (*.pdf)", "*.pdf"));
-        selector.setInitialFileName(nombreBase + "_"
-                + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ".pdf");
-        File carpetaDocumentos = new File(System.getProperty("user.home"), "Documents");
-        if (carpetaDocumentos.isDirectory()) {
-            selector.setInitialDirectory(carpetaDocumentos);
-        }
-
-        Window ventana = tablaReporte.getScene().getWindow();
-        File archivo = selector.showSaveDialog(ventana);
-        if (archivo == null) {
-            lblMensaje.setText("Generación cancelada");
-            return;
-        }
-        if (!archivo.getName().toLowerCase().endsWith(".pdf")) {
-            archivo = new File(archivo.getParentFile(), archivo.getName() + ".pdf");
-        }
-        final Path destino = archivo.toPath();
-
-        // Genera el PDF en segundo plano para no congelar la ventana
-        Task<Path> tarea = new Task<>() {
+    private void abrirVisor(String titulo, String nombreArchivo, Supplier<JasperPrint> llenado) {
+        Task<JasperPrint> tarea = new Task<>() {
             @Override
-            protected Path call() {
-                return generador.apply(destino);
+            protected JasperPrint call() {
+                return llenado.get();
             }
         };
         tarea.setOnRunning(e -> {
             btnGenerar.setDisable(true);
             btnGenerarHabitaciones.setDisable(true);
-            lblMensaje.setText("Generando reporte...");
+            lblMensaje.setText("Preparando el reporte...");
         });
-        // Al terminar, habilita los botones y permite abrir el archivo generado
         tarea.setOnSucceeded(e -> {
             btnGenerar.setDisable(false);
             btnGenerarHabitaciones.setDisable(false);
-            lblMensaje.setText("Reporte guardado en: " + tarea.getValue());
-            preguntarAbrir(tarea.getValue());
+            lblMensaje.setText("Reporte abierto en el visor. Revise los datos y pulse \"Guardar PDF\".");
+            Window ventana = tablaReporte.getScene().getWindow();
+            try {
+                VisorReporte.mostrar(ventana, tarea.getValue(), titulo, nombreArchivo);
+            } catch (RuntimeException ex) {
+                mostrarError(ex);
+            }
         });
         tarea.setOnFailed(e -> {
             btnGenerar.setDisable(false);
@@ -284,7 +259,7 @@ public class ReporteController {
         });
 
         // Inicia la tarea en un hilo independiente
-        Thread hilo = new Thread(tarea, "generar-reporte");
+        Thread hilo = new Thread(tarea, "llenar-reporte");
         hilo.setDaemon(true);
         hilo.start();
     }
@@ -297,7 +272,8 @@ public class ReporteController {
         Object valorHabitacion = cmbHabitacion.getValue();
         Huesped huesped = valorHuesped instanceof Huesped h ? h : null;
         Habitacion habitacion = valorHabitacion instanceof Habitacion h ? h : null;
-        String estado = TODOS.equals(cmbEstado.getValue()) ? null : cmbEstado.getValue();
+        String estado = cmbEstado.getValue() == null || TODOS.equals(cmbEstado.getValue())
+                ? null : cmbEstado.getValue();
 
         return reservaService.filtrar(
                 huesped == null ? null : huesped.getIdHuesped(),
@@ -326,28 +302,6 @@ public class ReporteController {
             partes.add("Hasta: " + dpHasta.getValue().format(FECHA));
         }
         return partes.isEmpty() ? "Todas las reservas" : String.join("   ·   ", partes);
-    }
-
-    // Pregunta si se desea abrir el PDF después de guardarlo
-    private void preguntarAbrir(Path archivo) {
-        ButtonType abrir = new ButtonType("Abrir PDF", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.CANCEL_CLOSE);
-        Alert alerta = new Alert(Alert.AlertType.INFORMATION,
-                "El reporte se guardó en:\n" + archivo, abrir, cerrar);
-        alerta.setTitle("Reporte generado");
-        alerta.setHeaderText("Reporte generado correctamente");
-        alerta.initOwner(tablaReporte.getScene().getWindow());
-
-        Optional<ButtonType> respuesta = alerta.showAndWait();
-        if (respuesta.isPresent() && respuesta.get() == abrir) {
-            try {
-                if (Desktop.isDesktopSupported()) {
-                    Desktop.getDesktop().open(archivo.toFile());
-                }
-            } catch (Exception e) {
-                lblMensaje.setText("No se pudo abrir el PDF automáticamente. Búsquelo en: " + archivo);
-            }
-        }
     }
 
     // Muestra los errores de la consulta o generación del reporte

@@ -14,6 +14,9 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -32,7 +35,7 @@ public class OfertaService {
 
     private static final String RECURSO = "/rest/v1/ofertas";
     private static final String CAMPOS =
-            "id,habitacion_numero,titulo,descuento,vigente_desde,vigente_hasta,activa";
+            "id,habitacion_numero,titulo,descuento,vigente_desde,vigente_hasta,activa,creada_en";
 
     private final String url;
     private final String anonKey;
@@ -73,6 +76,22 @@ public class OfertaService {
     public List<Oferta> listar() {
         String consulta = "?select=" + CAMPOS + "&activa=eq.true&order=creada_en.desc";
         return leerOfertas(get(consulta));
+    }
+
+    /**
+     * Ofertas que cumplen los filtros elegidos por el usuario. El filtrado lo hace
+     * Supabase (PostgREST) en el servidor: solo viajan por la red las filas necesarias.
+     *
+     * Ejemplo de la consulta generada:
+     *   ?select=...&habitacion_numero=eq.201&descuento=gte.15
+     *   &vigente_hasta=gte.2026-12-01&vigente_desde=lte.2026-12-31&order=creada_en.desc
+     */
+    public List<Oferta> listar(FiltroOfertas filtro) {
+        if (filtro == null) {
+            return listar();
+        }
+        filtro.validar();
+        return leerOfertas(get(filtro.consulta(CAMPOS)));
     }
 
     /**
@@ -200,12 +219,23 @@ public class OfertaService {
                         fila.path("descuento").asInt(0),
                         LocalDate.parse(fila.path("vigente_desde").asText()),
                         LocalDate.parse(fila.path("vigente_hasta").asText()),
-                        fila.path("activa").asBoolean(true)));
+                        fila.path("activa").asBoolean(true),
+                        leerFechaHora(fila.path("creada_en"))));
             }
             return ofertas;
         } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("La respuesta de Supabase no tiene el formato esperado", e);
         }
+    }
+
+    // Supabase devuelve las fechas con zona horaria (UTC): se pasan a la hora local
+    private static LocalDateTime leerFechaHora(JsonNode nodo) {
+        if (nodo.isMissingNode() || nodo.isNull() || nodo.asText().isBlank()) {
+            return null;
+        }
+        return OffsetDateTime.parse(nodo.asText())
+                .atZoneSameInstant(ZoneId.systemDefault())
+                .toLocalDateTime();
     }
 
     /** Saca el texto "message" del JSON de error de Supabase, si existe. */
@@ -220,7 +250,7 @@ public class OfertaService {
     }
 
     // Codifica el número de habitación para incluirlo correctamente en la URL
-    private static String codificar(String valor) {
+    static String codificar(String valor) {
         return URLEncoder.encode(valor, StandardCharsets.UTF_8);
     }
 }

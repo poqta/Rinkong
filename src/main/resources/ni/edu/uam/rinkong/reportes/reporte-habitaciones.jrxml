@@ -198,7 +198,7 @@
 				<textElement textAlignment="Left" verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{huesped}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy HH:mm">
 				<reportElement style="Fila" x="602" y="0" width="100" height="20"/>
 				<box leftPadding="4" rightPadding="4">
 					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>
@@ -206,7 +206,7 @@
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{fechaEntrada}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy">
+			<textField isBlankWhenNull="true" pattern="dd/MM/yyyy HH:mm">
 				<reportElement style="Fila" x="702" y="0" width="100" height="20"/>
 				<box leftPadding="4" rightPadding="4">
 					<bottomPen lineWidth="0.5" lineColor="#D5DEE5"/>

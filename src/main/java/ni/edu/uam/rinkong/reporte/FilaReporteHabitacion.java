@@ -33,8 +33,9 @@ public class FilaReporteHabitacion {
             this.fechaSalida = null;
         } else {
             this.huesped = reserva.getHuesped().getNombre() + " " + reserva.getHuesped().getApellido();
-            this.fechaEntrada = java.sql.Date.valueOf(reserva.getFechaEntrada());
-            this.fechaSalida = java.sql.Date.valueOf(reserva.getFechaSalida());
+            // Fecha y hora de check-in / check-out
+            this.fechaEntrada = java.sql.Timestamp.valueOf(reserva.getEntrada());
+            this.fechaSalida = java.sql.Timestamp.valueOf(reserva.getSalida());
         }
     }
 

@@ -7,10 +7,18 @@ import jakarta.persistence.Persistence;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Utilidad para crear y administrar el EntityManagerFactory de JPA.
+ * Lee la contraseña de la base de datos desde la variable de entorno DB_PASSWORD.
+ */
 public class JPAUtil {
 
     private static EntityManagerFactory entityManagerFactory;
 
+    /**
+     * Inicializa la fábrica de EntityManager si aún no existe.
+     * @throws RuntimeException si DB_PASSWORD no está configurada
+     */
     public static synchronized void iniciar() {
         if (entityManagerFactory == null) {
 
@@ -28,11 +36,16 @@ public class JPAUtil {
         }
     }
 
+    /**
+     * Crea un EntityManager listo para ejecutar operaciones de persistencia.
+     * @return un nuevo EntityManager
+     */
     public static EntityManager getEntityManager() {
         iniciar();
         return entityManagerFactory.createEntityManager();
     }
 
+    /** Cierra la fábrica de entidades y libera sus recursos. */
     public static synchronized void cerrar() {
         if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();

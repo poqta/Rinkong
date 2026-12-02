@@ -23,7 +23,6 @@ public class ReservaDAO {
 
             Long idHabitacion = reserva.getHabitacion().getIdHabitacion();
 
-            // Bloquea la habitación hasta terminar la transacción para evitar reservas simultáneas
             Habitacion habitacion = em.find(
                     Habitacion.class,
                     idHabitacion,
@@ -38,7 +37,6 @@ public class ReservaDAO {
                 throw new IllegalArgumentException("La habitación no está disponible");
             }
 
-            // Verifica que no exista otra reserva confirmada en las mismas fechas
             if (existeConflicto(em, idHabitacion,
                     reserva.getFechaEntrada(), reserva.getFechaSalida(), null)) {
                 throw new IllegalArgumentException(
@@ -77,7 +75,6 @@ public class ReservaDAO {
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
-            // JOIN FETCH obtiene también la habitación y el huésped de cada reserva
             return em.createQuery(
                     "SELECT r FROM Reserva r " +
                             "JOIN FETCH r.habitacion " +
@@ -91,40 +88,35 @@ public class ReservaDAO {
         }
     }
 
-    // Lista las reservas aplicando los filtros del reporte.
-    // Cada filtro es opcional: si viene null, no se aplica.
+    // Filtra reservas usando criterios opcionales
     public List<Reserva> filtrar(Long idHuesped, Long idHabitacion, String estado,
                                  LocalDate desde, LocalDate hasta) {
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
-            // Construye la consulta JPQL según los filtros seleccionados
-            StringBuilder jpql = new StringBuilder(
-                    "SELECT r FROM Reserva r " +
-                            "JOIN FETCH r.habitacion h " +
-                            "JOIN FETCH r.huesped g " +
-                            "WHERE 1 = 1");
+            String consulta = "SELECT r FROM Reserva r " +
+                    "JOIN FETCH r.habitacion " +
+                    "JOIN FETCH r.huesped " +
+                    "WHERE 1 = 1 ";
 
             if (idHuesped != null) {
-                jpql.append(" AND g.idHuesped = :idHuesped");
+                consulta += "AND r.huesped.idHuesped = :idHuesped ";
             }
             if (idHabitacion != null) {
-                jpql.append(" AND h.idHabitacion = :idHabitacion");
+                consulta += "AND r.habitacion.idHabitacion = :idHabitacion ";
             }
             if (estado != null && !estado.isBlank()) {
-                jpql.append(" AND r.estado = :estado");
+                consulta += "AND r.estado = :estado ";
             }
-            // Rango de fechas: reservas que se cruzan con el período elegido
             if (desde != null) {
-                jpql.append(" AND r.fechaSalida >= :desde");
+                consulta += "AND r.fechaEntrada >= :desde ";
             }
             if (hasta != null) {
-                jpql.append(" AND r.fechaEntrada <= :hasta");
+                consulta += "AND r.fechaEntrada <= :hasta ";
             }
-            jpql.append(" ORDER BY r.fechaEntrada, h.numero");
 
-            // Asigna los valores a los parámetros para ejecutar la consulta
-            var query = em.createQuery(jpql.toString(), Reserva.class);
+            consulta += "ORDER BY r.fechaEntrada";
+            var query = em.createQuery(consulta, Reserva.class);
 
             if (idHuesped != null) {
                 query.setParameter("idHuesped", idHuesped);
@@ -200,7 +192,6 @@ public class ReservaDAO {
                     LockModeType.PESSIMISTIC_WRITE
             );
 
-            // Vuelve a leer la reserva bloqueada para trabajar con sus datos actuales
             em.refresh(actual, LockModeType.PESSIMISTIC_WRITE);
 
             if (!"Confirmada".equals(actual.getEstado())) {
@@ -219,7 +210,6 @@ public class ReservaDAO {
                         "La habitación no está disponible");
             }
 
-            // Ignora la reserva que estamos editando al buscar fechas traslapadas
             if (existeConflicto(em, idHabitacion,
                     reserva.getFechaEntrada(),
                     reserva.getFechaSalida(),
@@ -240,6 +230,8 @@ public class ReservaDAO {
             actual.setHuesped(huesped);
             actual.setFechaEntrada(reserva.getFechaEntrada());
             actual.setFechaSalida(reserva.getFechaSalida());
+            actual.setHoraEntrada(reserva.getHoraEntrada());
+            actual.setHoraSalida(reserva.getHoraSalida());
 
             tx.commit();
 
@@ -275,7 +267,6 @@ public class ReservaDAO {
                         "Solo se pueden cancelar reservas confirmadas");
             }
 
-            // La cancelación cambia el estado sin borrar el registro
             reserva.setEstado("Cancelada");
             tx.commit();
 
@@ -290,7 +281,7 @@ public class ReservaDAO {
         }
     }
 
-    // Finaliza una reserva (check-out del huésped)
+    // Finaliza una reserva confirmada (check-out)
     public void finalizar(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -298,7 +289,6 @@ public class ReservaDAO {
         try {
             tx.begin();
 
-            // Bloquea la reserva mientras se cambia su estado
             Reserva reserva = em.find(
                     Reserva.class, id, LockModeType.PESSIMISTIC_WRITE
             );
@@ -310,12 +300,6 @@ public class ReservaDAO {
             if (!"Confirmada".equals(reserva.getEstado())) {
                 throw new IllegalArgumentException(
                         "Solo se pueden finalizar reservas confirmadas");
-            }
-
-            // No se puede hacer check-out de alguien que todavía no ha llegado
-            if (reserva.getFechaEntrada().isAfter(LocalDate.now())) {
-                throw new IllegalArgumentException(
-                        "No se puede finalizar: la fecha de entrada todavía no ha llegado");
             }
 
             reserva.setEstado("Finalizada");
@@ -382,8 +366,6 @@ public class ReservaDAO {
                                     LocalDate fechaSalida,
                                     Long idReserva) {
 
-        // Dos períodos se cruzan si la entrada de uno es anterior a la salida del otro
-        // y su salida es posterior a la entrada del otro
         String consulta =
                 "SELECT COUNT(r) FROM Reserva r " +
                         "WHERE r.habitacion.idHabitacion = :idHabitacion " +
@@ -391,7 +373,6 @@ public class ReservaDAO {
                         "AND r.fechaEntrada < :fechaSalida " +
                         "AND r.fechaSalida > :fechaEntrada ";
 
-        // Al actualizar, excluye el mismo registro de la búsqueda de conflictos
         if (idReserva != null) {
             consulta += "AND r.idReserva <> :idReserva";
         }

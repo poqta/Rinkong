@@ -24,7 +24,7 @@ import java.util.Map;
  * Genera el reporte de reservas en PDF con JasperReports.
  *
  * Flujo: plantilla .jrxml -> se compila (JasperReport) -> se llena con las filas (JasperPrint)
- *        -> se exporta a PDF en la ruta que eligió el usuario.
+ *        -> se muestra en el visor (vista previa) -> se exporta a PDF donde elija el usuario.
  */
 public class ReporteReservaService {
 
@@ -35,16 +35,15 @@ public class ReporteReservaService {
     private JasperReport plantillaCompilada;
 
     /**
+     * Llena la plantilla con los datos y devuelve el reporte listo para mostrarse
+     * en el visor (vista previa) o exportarse a PDF.
+     *
      * @param reservas     reservas ya filtradas
      * @param descripcion  texto con los filtros aplicados (se imprime en el encabezado)
-     * @param destino      archivo PDF donde se guarda el reporte
      */
-    public Path generarPdf(List<Reserva> reservas, String descripcion, Path destino) {
+    public JasperPrint llenar(List<Reserva> reservas, String descripcion) {
         if (reservas == null || reservas.isEmpty()) {
             throw new IllegalArgumentException("No hay reservas con los filtros seleccionados");
-        }
-        if (destino == null) {
-            throw new IllegalArgumentException("Seleccione dónde guardar el reporte");
         }
 
         // Convierte cada reserva en una fila con los datos necesarios para el PDF
@@ -66,9 +65,26 @@ public class ReporteReservaService {
 
         try {
             // Llena la plantilla con los parámetros y las filas de reservas
-            JasperPrint impresion = JasperFillManager.fillReport(
+            return JasperFillManager.fillReport(
                     plantilla(), parametros, new JRBeanCollectionDataSource(filas));
+        } catch (JRException e) {
+            throw new IllegalStateException("No se pudo generar el reporte: " + e.getMessage(), e);
+        }
+    }
 
+    /**
+     * Genera el PDF directamente, sin vista previa.
+     *
+     * @param reservas     reservas ya filtradas
+     * @param descripcion  texto con los filtros aplicados (se imprime en el encabezado)
+     * @param destino      archivo PDF donde se guarda el reporte
+     */
+    public Path generarPdf(List<Reserva> reservas, String descripcion, Path destino) {
+        if (destino == null) {
+            throw new IllegalArgumentException("Seleccione dónde guardar el reporte");
+        }
+        JasperPrint impresion = llenar(reservas, descripcion);
+        try {
             Path carpeta = destino.toAbsolutePath().getParent();
             if (carpeta != null) {
                 Files.createDirectories(carpeta);
