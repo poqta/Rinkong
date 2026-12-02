@@ -51,6 +51,10 @@
                         <graphic><Region styleClass="icono,icono-reservas" /></graphic>
                         <tooltip><Tooltip text="Crear, editar, cancelar y hacer check-out" /></tooltip>
                     </Button>
+                    <Button fx:id="btnCalendario" maxWidth="Infinity" mnemonicParsing="false" onAction="#Calendario" styleClass="menu-boton" text="Calendario">
+                        <graphic><Region styleClass="icono,icono-calendario" /></graphic>
+                        <tooltip><Tooltip text="Disponibilidad de habitaciones por día" /></tooltip>
+                    </Button>
                     <Button fx:id="btnHabitaciones" maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="menu-boton" text="Habitaciones">
                         <graphic><Region styleClass="icono,icono-habitaciones" /></graphic>
                         <tooltip><Tooltip text="Registrar habitaciones, precios y estado" /></tooltip>
@@ -83,6 +87,10 @@
                         <graphic><Region styleClass="icono,icono-usuarios" /></graphic>
                         <tooltip><Tooltip text="Cuentas del personal y sus roles" /></tooltip>
                     </Button>
+                    <Button fx:id="btnBitacora" maxWidth="Infinity" mnemonicParsing="false" onAction="#Bitacora" styleClass="menu-boton" text="Bitácora">
+                        <graphic><Region styleClass="icono,icono-bitacora" /></graphic>
+                        <tooltip><Tooltip text="Quién hizo qué y cuándo" /></tooltip>
+                    </Button>
                 </VBox>
             </ScrollPane>
 
@@ -98,6 +106,10 @@
                     <Label fx:id="lblUsuarioMenu" styleClass="version-titulo" text="Usuario" />
                     <Label fx:id="lblRolMenu" styleClass="version-texto" text="Rol" />
                 </VBox>
+                <Button fx:id="btnContrasena" mnemonicParsing="false" onAction="#CambiarContrasena" styleClass="boton-icono-menu,boton-icono-llave">
+                    <graphic><Region styleClass="icono,icono-llave" /></graphic>
+                    <tooltip><Tooltip text="Cambiar mi contraseña" /></tooltip>
+                </Button>
                 <Button fx:id="btnCerrarSesion" mnemonicParsing="false" onAction="#CerrarSesion" styleClass="boton-icono-menu">
                     <graphic><Region styleClass="icono,icono-salida" /></graphic>
                     <tooltip><Tooltip text="Cerrar sesión" /></tooltip>
@@ -122,6 +134,7 @@
                             <Label fx:id="lblFecha" styleClass="fecha-hoy" text="HOY" />
                             <Label fx:id="lblSaludo" styleClass="panel-titulo" text="Bienvenido" />
                             <Label styleClass="panel-subtitulo" text="Este es el resumen del hotel para hoy" />
+                            <Label fx:id="lblAtajos" styleClass="atajos" />
                         </VBox>
                         <Region HBox.hgrow="ALWAYS" />
                         <Button mnemonicParsing="false" onAction="#Reservas" prefWidth="160.0" styleClass="boton,boton-acento" text="Nueva reserva">

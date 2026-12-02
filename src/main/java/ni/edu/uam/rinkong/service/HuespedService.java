@@ -3,6 +3,7 @@ package ni.edu.uam.rinkong.service;
 import ni.edu.uam.rinkong.dao.HuespedDAO;
 import ni.edu.uam.rinkong.model.Huesped;
 
+import ni.edu.uam.rinkong.seguridad.Auditoria;
 import ni.edu.uam.rinkong.seguridad.Sesion;
 
 import java.util.List;
@@ -16,6 +17,7 @@ public class HuespedService {
     public Huesped guardar(Huesped huesped) {
         validar(huesped);
         dao.guardar(huesped);
+        Auditoria.registrar(Auditoria.CREACION, Auditoria.HUESPED, huesped.getIdHuesped(), describir(huesped));
         return huesped;
     }
 
@@ -35,6 +37,7 @@ public class HuespedService {
         validar(huesped);
         validarId(huesped.getIdHuesped());
         dao.actualizar(huesped);
+        Auditoria.registrar(Auditoria.ACTUALIZACION, Auditoria.HUESPED, huesped.getIdHuesped(), describir(huesped));
         return huesped;
     }
 
@@ -43,23 +46,42 @@ public class HuespedService {
         // Solo el Administrador puede eliminar huéspedes
         Sesion.exigirAdministrador();
         validarId(id);
+        Huesped antes = dao.buscarPorId(id);
         dao.eliminar(id);
+        Auditoria.registrar(Auditoria.ELIMINACION, Auditoria.HUESPED, id,
+                antes == null ? "Huésped #" + id : describir(antes));
     }
 
-    // Comprueba que los datos obligatorios del huésped estén completos
+    // Comprueba los datos obligatorios y el formato de teléfono, correo y documento
     private void validar(Huesped huesped) {
         if (huesped == null) {
             throw new IllegalArgumentException("El huésped no puede ser nulo");
         }
-        if (huesped.getNombre() == null || huesped.getNombre().isBlank()) {
-            throw new IllegalArgumentException("El nombre del huésped es obligatorio");
+        // Los campos opcionales vacíos se guardan como null (el correo es único en la base)
+        huesped.setNombre(limpiar(huesped.getNombre()));
+        huesped.setApellido(limpiar(huesped.getApellido()));
+        huesped.setTelefono(limpiar(huesped.getTelefono()));
+        huesped.setCorreo(limpiar(huesped.getCorreo()));
+        huesped.setDocumento(limpiar(huesped.getDocumento()));
+
+        for (String error : new String[]{
+                Validaciones.nombre(huesped.getNombre(), "nombre"),
+                Validaciones.nombre(huesped.getApellido(), "apellido"),
+                Validaciones.telefono(huesped.getTelefono()),
+                Validaciones.correo(huesped.getCorreo()),
+                Validaciones.documento(huesped.getDocumento())}) {
+            if (error != null) {
+                throw new IllegalArgumentException(error);
+            }
         }
-        if (huesped.getApellido() == null || huesped.getApellido().isBlank()) {
-            throw new IllegalArgumentException("El apellido del huésped es obligatorio");
-        }
-        if (huesped.getDocumento() == null || huesped.getDocumento().isBlank()) {
-            throw new IllegalArgumentException("El documento del huésped es obligatorio");
-        }
+    }
+
+    private static String limpiar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.strip();
+    }
+
+    private static String describir(Huesped h) {
+        return h.getNombre() + " " + h.getApellido() + " (" + h.getDocumento() + ")";
     }
 
     // Verifica que el identificador sea válido antes de consultar el DAO

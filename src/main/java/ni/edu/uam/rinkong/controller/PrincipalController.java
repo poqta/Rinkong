@@ -25,7 +25,12 @@ import javafx.util.Duration;
 
 import ni.edu.uam.rinkong.PrincipalApplication;
 import ni.edu.uam.rinkong.componentes.Animaciones;
+import ni.edu.uam.rinkong.componentes.Notificacion;
+import ni.edu.uam.rinkong.componentes.CambioContrasena;
 import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.ExportadorCsv;
+import ni.edu.uam.rinkong.componentes.Inactividad;
+import ni.edu.uam.rinkong.seguridad.Auditoria;
 import ni.edu.uam.rinkong.componentes.Tema;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.model.Reserva;
@@ -87,6 +92,12 @@ public class PrincipalController {
     private Button btnEstadisticas;
     @FXML
     private Button btnUsuarios;
+    @FXML
+    private Label lblAtajos;
+    @FXML
+    private Button btnCalendario;
+    @FXML
+    private Button btnBitacora;
     @FXML
     private Label lblSeccionAdmin;
     @FXML
@@ -168,6 +179,16 @@ public class PrincipalController {
     private final HuespedService huespedService = new HuespedService();
     private final ReservaService reservaService = new ReservaService();
 
+    // Minutos sin uso tras los que se cierra la sesión (se puede cambiar con -Drinkong.inactividad.minutos=5)
+    private static final double MINUTOS_INACTIVIDAD =
+            Double.parseDouble(System.getProperty("rinkong.inactividad.minutos", "15"));
+
+    private Inactividad inactividad;
+
+    // Módulo abierto (para F5 = volver a cargarlo)
+    private String moduloActual;
+    private Button botonActual;
+
     // Mosaicos del mapa con el estado calculado de cada uno (para filtrar sin consultar de nuevo)
     private final Map<Node, String> estadoPorMosaico = new HashMap<>();
 
@@ -187,8 +208,22 @@ public class PrincipalController {
             }
         });
 
+        actual = this;
         mostrarUsuario();
         aplicarPermisos();
+
+        boolean mac = System.getProperty("os.name", "").toLowerCase().contains("mac");
+        String tecla = mac ? "⌘" : "Ctrl+";
+        lblAtajos.setText("Atajos: " + tecla + "N nueva reserva · " + tecla + "F buscar · "
+                + tecla + "E exportar a Excel · F5 actualizar");
+
+        // Atajos de teclado e inactividad: se configuran cuando la ventana ya tiene escena
+        contenedor.sceneProperty().addListener((obs, antes, escena) -> {
+            if (escena != null && antes == null) {
+                configurarAtajos(escena);
+                inactividad = Inactividad.vigilar(contenedor, Duration.minutes(MINUTOS_INACTIVIDAD), this::expirarSesion);
+            }
+        });
 
         marcarActivo(btnInicio);
         Platform.runLater(this::cargarEstadisticas);
@@ -217,7 +252,7 @@ public class PrincipalController {
     private void aplicarPermisos() {
         boolean admin = Sesion.esAdministrador();
         for (javafx.scene.Node n : List.of(btnHabitaciones, btnReportes, btnEstadisticas,
-                lblSeccionAdmin, btnUsuarios, btnAccesoHabitaciones, btnAccesoEstadisticas)) {
+                lblSeccionAdmin, btnUsuarios, btnBitacora, btnAccesoHabitaciones, btnAccesoEstadisticas)) {
             n.setVisible(admin);
             n.setManaged(admin);
         }
@@ -239,7 +274,91 @@ public class PrincipalController {
                 "Volverá a la pantalla de inicio de sesión.", "Cerrar sesión", false)) {
             return;
         }
-        PrincipalApplication.mostrarLogin((Stage) contenedor.getScene().getWindow());
+        Auditoria.registrar(Auditoria.CIERRE_SESION, Auditoria.SESION,
+                Sesion.getUsuario() == null ? null : Sesion.getUsuario().getIdUsuario(), "Cierre manual");
+        salir();
+    }
+
+    @FXML
+    public void CambiarContrasena() {
+        CambioContrasena.mostrar(contenedor.getScene().getWindow());
+    }
+
+    // La sesión se cierra sola tras varios minutos sin uso
+    private void expirarSesion() {
+        Auditoria.registrar(Auditoria.SESION_EXPIRADA, Auditoria.SESION,
+                Sesion.getUsuario() == null ? null : Sesion.getUsuario().getIdUsuario(),
+                "Sin actividad durante " + formatearMinutos(MINUTOS_INACTIVIDAD));
+        Stage principal = salir();
+        Alert aviso = new Alert(Alert.AlertType.INFORMATION,
+                "La sesión se cerró porque no hubo actividad durante " + formatearMinutos(MINUTOS_INACTIVIDAD)
+                        + ". Inicie sesión de nuevo para continuar.");
+        aviso.setTitle("Sesión cerrada");
+        aviso.setHeaderText("Sesión cerrada por inactividad");
+        aviso.initOwner(principal);
+        aviso.show();
+    }
+
+    // Cierra las ventanas secundarias (visor, historial...) y vuelve a la pantalla de inicio de sesión
+    private Stage salir() {
+        if (inactividad != null) inactividad.detener();
+        Stage principal = (Stage) contenedor.getScene().getWindow();
+        new java.util.ArrayList<>(javafx.stage.Window.getWindows()).stream()
+                .filter(w -> w != principal && w instanceof Stage)
+                .forEach(w -> ((Stage) w).close());
+        PrincipalApplication.mostrarLogin(principal);
+        return principal;
+    }
+
+    private static String formatearMinutos(double minutos) {
+        return minutos >= 1 ? Math.round(minutos) + " minuto(s)" : Math.round(minutos * 60) + " segundos";
+    }
+
+    // ================================================================ ATAJOS DE TECLADO
+
+    private void configurarAtajos(javafx.scene.Scene escena) {
+        var atajos = escena.getAccelerators();
+        // SHORTCUT = Ctrl en Windows/Linux y Cmd en Mac
+        atajos.put(new javafx.scene.input.KeyCodeCombination(javafx.scene.input.KeyCode.N,
+                javafx.scene.input.KeyCombination.SHORTCUT_DOWN), this::Reservas);
+        atajos.put(new javafx.scene.input.KeyCodeCombination(javafx.scene.input.KeyCode.F,
+                javafx.scene.input.KeyCombination.SHORTCUT_DOWN), this::enfocarBuscador);
+        atajos.put(new javafx.scene.input.KeyCodeCombination(javafx.scene.input.KeyCode.E,
+                javafx.scene.input.KeyCombination.SHORTCUT_DOWN), this::exportarTabla);
+        atajos.put(new javafx.scene.input.KeyCodeCombination(javafx.scene.input.KeyCode.F5), this::recargar);
+    }
+
+    // Ctrl+F: pone el cursor en el buscador del módulo abierto
+    private void enfocarBuscador() {
+        Node actualNodo = contenedor.getChildren().isEmpty() ? null : contenedor.getChildren().get(0);
+        if (actualNodo == null) return;
+        Node buscador = actualNodo.lookup("#txtBuscar");
+        if (buscador == null) buscador = actualNodo.lookup(".buscador");
+        if (buscador != null) {
+            buscador.requestFocus();
+        } else {
+            Notificacion.error(contenedor, "Este módulo no tiene buscador");
+        }
+    }
+
+    // Ctrl+E: exporta a CSV la tabla del módulo abierto
+    private void exportarTabla() {
+        Node actualNodo = contenedor.getChildren().isEmpty() ? null : contenedor.getChildren().get(0);
+        Node tabla = actualNodo == null ? null : actualNodo.lookup(".tabla");
+        if (tabla instanceof javafx.scene.control.TableView<?> t) {
+            ExportadorCsv.exportar(t, botonActual == null ? "Tabla" : botonActual.getText().replace(' ', '_'));
+        } else {
+            Notificacion.error(contenedor, "Este módulo no tiene una tabla para exportar");
+        }
+    }
+
+    // F5: vuelve a cargar el módulo abierto (o el panel de inicio)
+    private void recargar() {
+        if (moduloActual == null) {
+            Inicio();
+        } else {
+            mostrarModulo(moduloActual, botonActual, null);
+        }
     }
 
     private static String inicialesDe(String nombre) {
@@ -258,6 +377,8 @@ public class PrincipalController {
 
     @FXML
     public void Inicio() {
+        moduloActual = null;
+        botonActual = btnInicio;
         contenedor.getChildren().setAll(panelInicio);
         marcarActivo(btnInicio);
         Animaciones.aparecer(panelInicio);
@@ -305,6 +426,38 @@ public class PrincipalController {
         }
     }
 
+    @FXML
+    public void Calendario() {
+        mostrarModulo("calendario-view.fxml", btnCalendario, null);
+    }
+
+    @FXML
+    public void Bitacora() {
+        if (soloAdministrador()) {
+            mostrarModulo("bitacora-view.fxml", btnBitacora, null);
+        }
+    }
+
+    // ---- Navegación desde el calendario (los módulos no conocen la ventana principal)
+
+    private static PrincipalController actual;
+
+    /** Abre Reservas con una habitación y una fecha de entrada ya elegidas. */
+    public static void nuevaReservaDesdeCalendario(Habitacion habitacion, LocalDate entrada) {
+        if (actual != null) {
+            actual.mostrarModulo("reserva-view.fxml", actual.btnReservas,
+                    (ReservaController c) -> c.preseleccionar(habitacion, entrada));
+        }
+    }
+
+    /** Abre Reservas con la reserva indicada seleccionada. */
+    public static void abrirReservaDesdeCalendario(Long idReserva) {
+        if (actual != null) {
+            actual.mostrarModulo("reserva-view.fxml", actual.btnReservas,
+                    (ReservaController c) -> c.seleccionarReserva(idReserva));
+        }
+    }
+
     // Evita abrir módulos de administración con el rol Recepcionista
     private boolean soloAdministrador() {
         if (Sesion.esAdministrador()) return true;
@@ -320,6 +473,8 @@ public class PrincipalController {
         try {
             FXMLLoader loader = new FXMLLoader(PrincipalApplication.class.getResource(archivoFXML));
             Parent modulo = loader.load();
+            moduloActual = archivoFXML;
+            botonActual = boton;
             contenedor.getChildren().setAll(modulo);
             marcarActivo(boton);
             Animaciones.aparecer(modulo);
@@ -338,7 +493,7 @@ public class PrincipalController {
     // Resalta en el menú el módulo que está abierto
     private void marcarActivo(Button activo) {
         for (Button b : List.of(btnInicio, btnHabitaciones, btnHuespedes, btnReservas, btnReportes, btnOfertas,
-                btnEstadisticas, btnUsuarios)) {
+                btnEstadisticas, btnUsuarios, btnCalendario, btnBitacora)) {
             b.getStyleClass().remove("activo");
         }
         activo.getStyleClass().add("activo");
@@ -363,8 +518,9 @@ public class PrincipalController {
             List<Reserva> reservas = reservaService.listar();
             int totalHuespedes = huespedService.listar().size();
 
+            // Activas = confirmadas + en curso (el huésped ya hizo check-in)
             List<Reserva> confirmadas = reservas.stream()
-                    .filter(r -> "Confirmada".equals(r.getEstado()))
+                    .filter(Reserva::esActiva)
                     .toList();
 
             // Habitaciones con un huésped alojado hoy (entró y todavía no sale)
@@ -374,6 +530,8 @@ public class PrincipalController {
                     .collect(Collectors.toSet());
 
             long llegadasHoy = confirmadas.stream().filter(r -> r.getFechaEntrada().equals(hoy)).count();
+            long pendientesCheckIn = confirmadas.stream()
+                    .filter(r -> r.getFechaEntrada().equals(hoy) && Reserva.CONFIRMADA.equals(r.getEstado())).count();
             long salidasHoy = confirmadas.stream().filter(r -> r.getFechaSalida().equals(hoy)).count();
 
             // Calcula el estado de cada habitación para el mapa
@@ -399,7 +557,9 @@ public class PrincipalController {
             pbOcupacion.setProgress(porcentaje);
             lblOcupacionNota.setText(ocupadas + " de " + operativas + " habitaciones operativas");
             lblLlegadas.setText(String.valueOf(llegadasHoy));
-            lblLlegadasNota.setText(llegadasHoy == 1 ? "Check-in programado" : "Check-in programados");
+            lblLlegadasNota.setText(pendientesCheckIn == 0
+                    ? (llegadasHoy == 0 ? "Sin llegadas programadas" : "Todos ya hicieron check-in")
+                    : pendientesCheckIn + " pendiente(s) de check-in");
             lblSalidas.setText(String.valueOf(salidasHoy));
             lblSalidasNota.setText(salidasHoy == 1 ? "Check-out programado" : "Check-out programados");
             lblReservas.setText(String.valueOf(confirmadas.size()));
@@ -502,6 +662,7 @@ public class PrincipalController {
         listaLlegadas.getChildren().clear();
 
         List<Reserva> proximas = confirmadas.stream()
+                .filter(r -> Reserva.CONFIRMADA.equals(r.getEstado()))
                 .filter(r -> !r.getFechaEntrada().isBefore(hoy))
                 .sorted(Comparator.comparing(Reserva::getEntrada))
                 .limit(MAX_LLEGADAS)

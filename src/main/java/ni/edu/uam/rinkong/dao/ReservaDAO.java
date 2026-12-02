@@ -297,12 +297,59 @@ public class ReservaDAO {
                 throw new IllegalArgumentException("La reserva no existe");
             }
 
-            if (!"Confirmada".equals(reserva.getEstado())) {
+            if (!reserva.esActiva()) {
                 throw new IllegalArgumentException(
-                        "Solo se pueden finalizar reservas confirmadas");
+                        "Solo se pueden finalizar reservas confirmadas o en curso");
             }
 
-            reserva.setEstado("Finalizada");
+            reserva.setEstado(Reserva.FINALIZADA);
+            reserva.setSalidaReal(java.time.LocalDateTime.now());
+            tx.commit();
+
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+
+        } finally {
+            em.close();
+        }
+    }
+
+    // Check-in: el huésped llegó. La reserva pasa de Confirmada a En curso
+    public void checkIn(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+
+        try {
+            tx.begin();
+
+            Reserva reserva = em.find(
+                    Reserva.class, id, LockModeType.PESSIMISTIC_WRITE
+            );
+
+            if (reserva == null) {
+                throw new IllegalArgumentException("La reserva no existe");
+            }
+
+            if (!Reserva.CONFIRMADA.equals(reserva.getEstado())) {
+                throw new IllegalArgumentException(
+                        "Solo se puede hacer check-in de reservas confirmadas");
+            }
+
+            LocalDate hoy = LocalDate.now();
+            if (reserva.getFechaEntrada().isAfter(hoy)) {
+                throw new IllegalArgumentException("Todavía no se puede hacer check-in: la llegada es el "
+                        + reserva.getFechaEntrada().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+            }
+            if (!reserva.getFechaSalida().isAfter(hoy)) {
+                throw new IllegalArgumentException(
+                        "La fecha de salida ya pasó: actualice las fechas o finalice la reserva");
+            }
+
+            reserva.setEstado(Reserva.EN_CURSO);
+            reserva.setLlegadaReal(java.time.LocalDateTime.now());
             tx.commit();
 
         } catch (RuntimeException e) {
@@ -369,7 +416,7 @@ public class ReservaDAO {
         String consulta =
                 "SELECT COUNT(r) FROM Reserva r " +
                         "WHERE r.habitacion.idHabitacion = :idHabitacion " +
-                        "AND r.estado = 'Confirmada' " +
+                        "AND r.estado IN ('Confirmada', 'En curso') " +
                         "AND r.fechaEntrada < :fechaSalida " +
                         "AND r.fechaSalida > :fechaEntrada ";
 

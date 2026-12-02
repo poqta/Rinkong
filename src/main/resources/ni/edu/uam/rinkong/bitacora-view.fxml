@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<VBox prefHeight="680.0" prefWidth="1080.0" spacing="18.0" styleClass="modulo" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.BitacoraController">
+    <padding>
+        <Insets bottom="24.0" left="30.0" right="30.0" top="22.0" />
+    </padding>
+
+    <!-- Encabezado -->
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <VBox spacing="4.0">
+            <Label styleClass="miga" text="INICIO  ›  BITÁCORA" />
+            <Label styleClass="titulo-pagina" text="Bitácora de auditoría" />
+            <Label styleClass="subtitulo" text="Quién hizo qué y cuándo: reservas, huéspedes, habitaciones, usuarios y sesiones" />
+        </VBox>
+        <Region HBox.hgrow="ALWAYS" />
+        <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" spacing="8.0" styleClass="chip">
+            <Circle fill="#C59D5F" radius="4.0" />
+            <Label styleClass="chip-texto" text="Solo administradores" />
+        </HBox>
+    </HBox>
+
+    <!-- Filtros -->
+    <VBox spacing="12.0" styleClass="tarjeta">
+        <GridPane hgap="12.0" vgap="8.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="20.0" />
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="20.0" />
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="20.0" />
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="20.0" />
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="20.0" />
+            </columnConstraints>
+            <VBox spacing="6.0" GridPane.columnIndex="0">
+                <Label styleClass="etiqueta-campo" text="USUARIO" />
+                <ComboBox fx:id="cmbUsuario" maxWidth="Infinity" styleClass="campo" />
+            </VBox>
+            <VBox spacing="6.0" GridPane.columnIndex="1">
+                <Label styleClass="etiqueta-campo" text="ACCIÓN" />
+                <ComboBox fx:id="cmbAccion" maxWidth="Infinity" styleClass="campo" />
+            </VBox>
+            <VBox spacing="6.0" GridPane.columnIndex="2">
+                <Label styleClass="etiqueta-campo" text="SOBRE" />
+                <ComboBox fx:id="cmbEntidad" maxWidth="Infinity" styleClass="campo" />
+            </VBox>
+            <VBox spacing="6.0" GridPane.columnIndex="3">
+                <Label styleClass="etiqueta-campo" text="DESDE" />
+                <DatePicker fx:id="dpDesde" maxWidth="Infinity" promptText="Sin límite" styleClass="campo" />
+            </VBox>
+            <VBox spacing="6.0" GridPane.columnIndex="4">
+                <Label styleClass="etiqueta-campo" text="HASTA" />
+                <DatePicker fx:id="dpHasta" maxWidth="Infinity" promptText="Sin límite" styleClass="campo" />
+            </VBox>
+        </GridPane>
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <Label styleClass="tarjeta-subtitulo" text="Se muestran los 1000 registros más recientes que cumplen los filtros" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button mnemonicParsing="false" onAction="#QuitarFiltros" prefWidth="130.0" styleClass="boton-secundario" text="Quitar filtros" />
+            <Button mnemonicParsing="false" onAction="#Buscar" prefWidth="150.0" styleClass="boton,boton-exito" text="Aplicar filtros" />
+        </HBox>
+    </VBox>
+
+    <!-- Registros -->
+    <VBox spacing="12.0" styleClass="tarjeta" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <VBox spacing="2.0">
+                <Label styleClass="tarjeta-titulo" text="Registros" />
+                <Label styleClass="tarjeta-subtitulo" text="Los registros no se pueden modificar ni borrar desde la aplicación" />
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="lblConteo" minWidth="-Infinity" styleClass="resultado" />
+            <TextField fx:id="txtBuscar" minWidth="160.0" prefWidth="230.0" promptText="Buscar en el detalle…" styleClass="buscador" />
+            <Button mnemonicParsing="false" onAction="#Exportar" styleClass="boton-secundario" text="Exportar CSV">
+                <tooltip><Tooltip text="Exportar lo que se ve en la tabla (Ctrl+E)" /></tooltip>
+            </Button>
+        </HBox>
+
+        <TableView fx:id="tabla" styleClass="tabla" VBox.vgrow="ALWAYS">
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colFecha" prefWidth="135.0" text="Fecha y hora" />
+                <TableColumn fx:id="colUsuario" prefWidth="100.0" text="Usuario" />
+                <TableColumn fx:id="colAccion" prefWidth="140.0" text="Acción" />
+                <TableColumn fx:id="colEntidad" prefWidth="95.0" text="Sobre" />
+                <TableColumn fx:id="colDetalle" prefWidth="380.0" text="Detalle" />
+            </columns>
+            <placeholder>
+                <Label text="No hay registros con esos filtros" />
+            </placeholder>
+        </TableView>
+    </VBox>
+</VBox>

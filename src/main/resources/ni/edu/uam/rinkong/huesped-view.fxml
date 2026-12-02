@@ -50,18 +50,23 @@
 
             <Label styleClass="etiqueta-campo" text="NOMBRE" />
             <TextField fx:id="txtNombre" promptText="Ej. Carlos" styleClass="campo" />
+            <Label fx:id="errNombre" maxWidth="Infinity" styleClass="error-campo" wrapText="true" />
 
             <Label styleClass="etiqueta-campo" text="APELLIDO" />
             <TextField fx:id="txtApellido" promptText="Ej. Martínez" styleClass="campo" />
+            <Label fx:id="errApellido" maxWidth="Infinity" styleClass="error-campo" wrapText="true" />
 
             <Label styleClass="etiqueta-campo" text="TELÉFONO" />
-            <TextField fx:id="txtTelefono" promptText="Ej. 88881111" styleClass="campo" />
+            <TextField fx:id="txtTelefono" promptText="Ej. 8888-1111" styleClass="campo" />
+            <Label fx:id="errTelefono" maxWidth="Infinity" styleClass="error-campo" wrapText="true" />
 
             <Label styleClass="etiqueta-campo" text="CORREO ELECTRÓNICO" />
             <TextField fx:id="txtCorreo" promptText="Ej. correo@ejemplo.com" styleClass="campo" />
+            <Label fx:id="errCorreo" maxWidth="Infinity" styleClass="error-campo" wrapText="true" />
 
             <Label styleClass="etiqueta-campo" text="DOCUMENTO DE IDENTIDAD" />
-            <TextField fx:id="txtDocumento" promptText="Ej. DOC001" styleClass="campo" />
+            <TextField fx:id="txtDocumento" promptText="Ej. 001-010190-0001A o pasaporte" styleClass="campo" />
+            <Label fx:id="errDocumento" maxWidth="Infinity" styleClass="error-campo" wrapText="true" />
 
             <Button fx:id="btnGuardar" maxWidth="Infinity" onAction="#Guardar" styleClass="boton,boton-primario" text="Guardar huésped">
                 <VBox.margin><Insets top="6.0" /></VBox.margin>
@@ -82,8 +87,16 @@
                 </VBox>
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="lblConteo" minWidth="-Infinity" styleClass="resultado" />
-                <TextField fx:id="txtBuscar" minWidth="160.0" prefWidth="230.0" promptText="Buscar por nombre, documento o correo…" styleClass="buscador" />
-                <Button fx:id="btnLimpiar" onAction="#Limpiar" prefWidth="140.0" styleClass="boton-secundario" text="Limpiar formulario" />
+                <TextField fx:id="txtBuscar" minWidth="140.0" prefWidth="220.0" promptText="Buscar por nombre, documento o correo…" styleClass="buscador" />
+                <Button fx:id="btnHistorial" minWidth="-Infinity" onAction="#Historial" styleClass="boton-secundario" text="Historial">
+                    <tooltip><Tooltip text="Reservas y total gastado del huésped (también con doble clic en la fila)" /></tooltip>
+                </Button>
+                <Button minWidth="-Infinity" onAction="#Exportar" styleClass="boton-secundario" text="CSV">
+                    <tooltip><Tooltip text="Exportar la tabla a Excel (Ctrl+E)" /></tooltip>
+                </Button>
+                <Button fx:id="btnLimpiar" minWidth="-Infinity" onAction="#Limpiar" styleClass="boton-secundario" text="Limpiar">
+                    <tooltip><Tooltip text="Limpiar el formulario" /></tooltip>
+                </Button>
             </HBox>
 
             <Separator opacity="0.5" />

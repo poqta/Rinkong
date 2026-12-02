@@ -2,6 +2,7 @@ package ni.edu.uam.rinkong.service;
 
 import ni.edu.uam.rinkong.dao.UsuarioDAO;
 import ni.edu.uam.rinkong.model.Usuario;
+import ni.edu.uam.rinkong.seguridad.Auditoria;
 import ni.edu.uam.rinkong.seguridad.Contrasenas;
 import ni.edu.uam.rinkong.seguridad.Sesion;
 
@@ -28,12 +29,18 @@ public class UsuarioService {
         }
         Usuario encontrado = dao.buscarPorUsuario(usuario.strip());
         if (encontrado == null || !Contrasenas.verificar(contrasena, encontrado.getContrasenaHash())) {
+            Auditoria.registrarComo(usuario, Auditoria.INTENTO_FALLIDO, Auditoria.SESION, null,
+                    encontrado == null ? "Usuario inexistente" : "Contraseña incorrecta");
             throw new IllegalArgumentException("Usuario o contraseña incorrectos");
         }
         if (!encontrado.isActivo()) {
+            Auditoria.registrarComo(encontrado.getUsuario(), Auditoria.INTENTO_FALLIDO, Auditoria.SESION,
+                    encontrado.getIdUsuario(), "Usuario desactivado");
             throw new IllegalArgumentException("Este usuario está desactivado. Contacte al administrador.");
         }
         dao.registrarAcceso(encontrado.getIdUsuario());
+        Auditoria.registrarComo(encontrado.getUsuario(), Auditoria.INICIO_SESION, Auditoria.SESION,
+                encontrado.getIdUsuario(), "Rol: " + encontrado.getRol());
         return encontrado;
     }
 
@@ -51,6 +58,8 @@ public class UsuarioService {
         }
         usuario.setContrasenaHash(Contrasenas.cifrar(contrasena));
         dao.guardar(usuario);
+        Auditoria.registrar(Auditoria.CREACION, Auditoria.USUARIO, usuario.getIdUsuario(),
+                usuario.getUsuario() + " · " + usuario.getRol());
         return usuario;
     }
 
@@ -81,6 +90,8 @@ public class UsuarioService {
             throw new IllegalArgumentException("No puede quitarse su propio rol de Administrador ni desactivarse");
         }
 
+        boolean seDesactiva = actual.isActivo() && !cambios.isActivo();
+        String rolAnterior = actual.getRol();
         actual.setUsuario(cambios.getUsuario().strip());
         actual.setNombre(cambios.getNombre().strip());
         actual.setRol(cambios.getRol());
@@ -90,7 +101,40 @@ public class UsuarioService {
             actual.setContrasenaHash(Contrasenas.cifrar(nuevaContrasena));
         }
         dao.actualizar(actual);
+
+        StringBuilder detalle = new StringBuilder(actual.getUsuario());
+        if (!rolAnterior.equals(actual.getRol())) detalle.append(" · rol ").append(rolAnterior).append(" → ").append(actual.getRol());
+        if (nuevaContrasena != null && !nuevaContrasena.isEmpty()) detalle.append(" · contraseña restablecida");
+        Auditoria.registrar(seDesactiva ? Auditoria.DESACTIVACION : Auditoria.ACTUALIZACION,
+                Auditoria.USUARIO, actual.getIdUsuario(), detalle.toString());
         return actual;
+    }
+
+    /**
+     * El usuario con la sesión abierta cambia su propia contraseña.
+     * Debe escribir la actual para confirmar que es él.
+     */
+    public void cambiarContrasenaPropia(String actual, String nueva, String confirmacion) {
+        Usuario yo = Sesion.getUsuario();
+        if (yo == null) {
+            throw new IllegalStateException("No hay una sesión abierta");
+        }
+        Usuario guardado = dao.buscarPorId(yo.getIdUsuario());
+        if (guardado == null || !Contrasenas.verificar(actual, guardado.getContrasenaHash())) {
+            throw new IllegalArgumentException("La contraseña actual no es correcta");
+        }
+        validarContrasena(nueva);
+        if (!nueva.equals(confirmacion)) {
+            throw new IllegalArgumentException("La nueva contraseña y su confirmación no coinciden");
+        }
+        if (nueva.equals(actual)) {
+            throw new IllegalArgumentException("La nueva contraseña debe ser distinta de la actual");
+        }
+        guardado.setContrasenaHash(Contrasenas.cifrar(nueva));
+        dao.actualizar(guardado);
+        yo.setContrasenaHash(guardado.getContrasenaHash());
+        Auditoria.registrar(Auditoria.CAMBIO_CONTRASENA, Auditoria.USUARIO, guardado.getIdUsuario(),
+                guardado.getUsuario() + " cambió su propia contraseña");
     }
 
     private void validar(Usuario u) {

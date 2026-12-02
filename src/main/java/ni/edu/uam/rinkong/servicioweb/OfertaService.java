@@ -146,6 +146,55 @@ public class OfertaService {
         return creadas.isEmpty() ? oferta : creadas.get(0);
     }
 
+    // ================================================================ PATCH
+
+    /** Modifica una oferta existente (habitación, título, descuento y fechas). */
+    public Oferta actualizar(Oferta oferta) {
+        validar(oferta);
+        if (oferta.id() == null) {
+            throw new IllegalArgumentException("Seleccione la oferta que desea modificar");
+        }
+        ObjectNode cuerpo = json.createObjectNode();
+        cuerpo.put("habitacion_numero", oferta.habitacionNumero());
+        cuerpo.put("titulo", oferta.titulo().strip());
+        cuerpo.put("descuento", oferta.descuento());
+        cuerpo.put("vigente_desde", oferta.vigenteDesde().toString());
+        cuerpo.put("vigente_hasta", oferta.vigenteHasta().toString());
+        return patch(oferta.id(), cuerpo);
+    }
+
+    /** Activa o desactiva una oferta (las desactivadas no se aplican a la cuenta del huésped). */
+    public Oferta cambiarActiva(Long id, boolean activa) {
+        if (id == null) {
+            throw new IllegalArgumentException("Seleccione una oferta");
+        }
+        ObjectNode cuerpo = json.createObjectNode();
+        cuerpo.put("activa", activa);
+        return patch(id, cuerpo);
+    }
+
+    // PATCH /rest/v1/ofertas?id=eq.X  -> Supabase devuelve la fila modificada
+    private Oferta patch(Long id, ObjectNode cuerpo) {
+        HttpRequest peticion = base(URI.create(url + RECURSO + "?id=eq." + id + "&select=" + CAMPOS))
+                .header("Content-Type", "application/json")
+                .header("Prefer", "return=representation")
+                .method("PATCH", HttpRequest.BodyPublishers.ofString(cuerpo.toString(), StandardCharsets.UTF_8))
+                .build();
+
+        HttpResponse<String> respuesta = enviar(peticion);
+        if (respuesta.statusCode() != 200) {
+            throw new IllegalStateException("Supabase no modificó la oferta (error "
+                    + respuesta.statusCode() + "): " + mensajeDeError(respuesta.body()));
+        }
+        List<Oferta> modificadas = leerOfertas(respuesta.body());
+        if (modificadas.isEmpty()) {
+            // Sin permiso de UPDATE (seguridad de la tabla) Supabase responde 200 pero no cambia nada
+            throw new IllegalStateException("Supabase no permitió modificar la oferta. Ejecute en Supabase "
+                    + "la versión actualizada de Supabase_ofertas.sql (agrega el permiso para actualizar).");
+        }
+        return modificadas.get(0);
+    }
+
     // ================================================================ AUXILIARES
 
     // Valida los datos antes de enviar una oferta al servicio web

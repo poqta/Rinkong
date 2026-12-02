@@ -41,7 +41,7 @@
                 </ImageView>
                 <VBox spacing="2.0">
                     <Label styleClass="tarjeta-titulo" text="Nueva oferta" />
-                    <Label styleClass="tarjeta-subtitulo" text="Se enviará a Supabase al guardar" />
+                    <Label fx:id="lblModo" styleClass="tarjeta-subtitulo" text="Se enviará a Supabase al guardar" />
                 </VBox>
             </HBox>
 
@@ -72,6 +72,14 @@
             <Label fx:id="lblPrecio" maxWidth="Infinity" minHeight="40.0" styleClass="precio-oferta" wrapText="true" />
 
             <Button fx:id="btnGuardar" maxWidth="Infinity" onAction="#Guardar" styleClass="boton,boton-primario" text="Guardar oferta en Supabase" />
+            <HBox spacing="12.0">
+                <Button fx:id="btnModificar" maxWidth="Infinity" onAction="#Modificar" styleClass="boton,boton-exito" text="Guardar cambios" HBox.hgrow="ALWAYS">
+                    <tooltip><Tooltip text="Modifica la oferta seleccionada en la tabla" /></tooltip>
+                </Button>
+                <Button fx:id="btnActivar" maxWidth="Infinity" onAction="#CambiarActiva" styleClass="boton,boton-peligro" text="Desactivar" HBox.hgrow="ALWAYS">
+                    <tooltip><Tooltip text="Las ofertas desactivadas no se aplican a la cuenta del huésped" /></tooltip>
+                </Button>
+            </HBox>
             <Button fx:id="btnLimpiar" maxWidth="Infinity" onAction="#Limpiar" styleClass="boton-secundario" text="Limpiar formulario" />
         </VBox>
 
@@ -146,6 +154,7 @@
                     <TableColumn fx:id="colDesde" prefWidth="95.0" text="Desde" />
                     <TableColumn fx:id="colHasta" prefWidth="95.0" text="Hasta" />
                     <TableColumn fx:id="colCreada" prefWidth="130.0" text="Creada" />
+                    <TableColumn fx:id="colEstado" prefWidth="80.0" text="Estado" />
                 </columns>
                 <placeholder>
                     <Label text="No hay ofertas con esos filtros" />

@@ -33,12 +33,14 @@ CREATE TABLE IF NOT EXISTS hotel.reserva (
     fecha_salida DATE NOT NULL,
     hora_entrada TIME NOT NULL DEFAULT '14:00',   -- check-in
     hora_salida TIME NOT NULL DEFAULT '12:00',    -- check-out
+    llegada_real TIMESTAMP,                       -- hora real del check-in
+    salida_real TIMESTAMP,                        -- hora real del check-out
     fecha_reserva TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(30) NOT NULL DEFAULT 'Confirmada',
     CONSTRAINT fk_reserva_habitacion FOREIGN KEY (id_habitacion) REFERENCES hotel.habitacion(id_habitacion),
     CONSTRAINT fk_reserva_huesped FOREIGN KEY (id_huesped) REFERENCES hotel.huesped(id_huesped),
     CONSTRAINT chk_fechas_reserva CHECK (fecha_salida > fecha_entrada),
-    CONSTRAINT chk_estado_reserva CHECK (estado IN ('Confirmada', 'Cancelada', 'Finalizada'))
+    CONSTRAINT chk_estado_reserva CHECK (estado IN ('Confirmada', 'En curso', 'Cancelada', 'Finalizada'))
 );
 
 -- Tabla usuario (personal del hotel que inicia sesión)
@@ -53,6 +55,19 @@ CREATE TABLE IF NOT EXISTS hotel.usuario (
     ultimo_acceso TIMESTAMP,
     CONSTRAINT chk_rol_usuario CHECK (rol IN ('Administrador', 'Recepcionista'))
 );
+
+-- Bitácora de auditoría: quién hizo qué y cuándo
+CREATE TABLE IF NOT EXISTS hotel.bitacora (
+    id_bitacora BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usuario VARCHAR(30) NOT NULL,
+    accion VARCHAR(40) NOT NULL,
+    entidad VARCHAR(30) NOT NULL,
+    id_entidad BIGINT,
+    detalle VARCHAR(500)
+);
+
+CREATE INDEX IF NOT EXISTS idx_bitacora_fecha ON hotel.bitacora (fecha DESC);
 
 -- Insercion de habitaciones
 INSERT INTO hotel.habitacion (numero, tipo, precio_noche, estado) VALUES

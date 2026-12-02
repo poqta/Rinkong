@@ -108,7 +108,7 @@ public class ReporteController {
         tablaReporte.setItems(resultados);
 
         buscadorEstado = ComboBuscable.aplicar(cmbEstado, estado -> estado);
-        buscadorEstado.setDatos(List.of(TODOS, "Confirmada", "Cancelada", "Finalizada"));
+        buscadorEstado.setDatos(List.of(TODOS, "Confirmada", "En curso", "Cancelada", "Finalizada"));
         buscadorEstado.seleccionar(TODOS);
 
         // Muestra el nombre y documento del huésped (se puede buscar por cualquiera de los dos)
@@ -207,7 +207,8 @@ public class ReporteController {
         final int totalHuespedes;
         try {
             habitaciones = habitacionService.listar();
-            confirmadas = reservaService.filtrar(null, null, "Confirmada", null, null);
+            // Reservas activas: confirmadas y en curso (huésped ya alojado)
+            confirmadas = reservaService.listar().stream().filter(Reserva::esActiva).toList();
             totalHuespedes = huespedService.listar().size();
         } catch (RuntimeException e) {
             mostrarError(e);

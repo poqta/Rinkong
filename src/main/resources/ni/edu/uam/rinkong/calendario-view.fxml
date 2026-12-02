@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefHeight="720.0" prefWidth="1080.0" spacing="16.0" styleClass="modulo" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.CalendarioController">
+    <padding>
+        <Insets bottom="24.0" left="30.0" right="30.0" top="22.0" />
+    </padding>
+
+    <fx:define>
+        <ToggleGroup fx:id="grupoDias" />
+    </fx:define>
+
+    <!-- Encabezado y navegación -->
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <VBox spacing="4.0">
+            <Label styleClass="miga" text="INICIO  ›  CALENDARIO" />
+            <Label styleClass="titulo-pagina" text="Calendario de disponibilidad" />
+            <Label styleClass="subtitulo" text="Clic en una reserva para abrirla · clic en un día libre para reservar" />
+        </VBox>
+        <Region HBox.hgrow="ALWAYS" />
+        <Button mnemonicParsing="false" onAction="#Anterior" styleClass="boton-secundario" text="‹">
+            <tooltip><Tooltip text="Semana anterior" /></tooltip>
+        </Button>
+        <Button mnemonicParsing="false" onAction="#Hoy" styleClass="boton-secundario" text="Hoy" />
+        <Button mnemonicParsing="false" onAction="#Siguiente" styleClass="boton-secundario" text="›">
+            <tooltip><Tooltip text="Semana siguiente" /></tooltip>
+        </Button>
+        <ToggleButton fx:id="tgl14" mnemonicParsing="false" selected="true" styleClass="chip-filtro" text="14 días" toggleGroup="$grupoDias" />
+        <ToggleButton fx:id="tgl30" mnemonicParsing="false" styleClass="chip-filtro" text="30 días" toggleGroup="$grupoDias" />
+    </HBox>
+
+    <VBox spacing="12.0" styleClass="tarjeta" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="16.0">
+            <Label fx:id="lblRango" styleClass="seccion-titulo" text="—" />
+            <Region HBox.hgrow="ALWAYS" />
+            <HBox alignment="CENTER_LEFT" spacing="6.0">
+                <Region styleClass="punto-leyenda,cal-confirmada" />
+                <Label styleClass="texto-leyenda" text="Confirmada" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="6.0">
+                <Region styleClass="punto-leyenda,cal-en-curso" />
+                <Label styleClass="texto-leyenda" text="En curso" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="6.0">
+                <Region styleClass="punto-leyenda,cal-finalizada" />
+                <Label styleClass="texto-leyenda" text="Finalizada" />
+            </HBox>
+            <CheckBox fx:id="chkCanceladas" styleClass="texto-leyenda" text="Mostrar canceladas" />
+        </HBox>
+
+        <ScrollPane fx:id="desplazamiento" fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente" VBox.vgrow="ALWAYS">
+            <Pane fx:id="lienzo" styleClass="cal-lienzo" />
+        </ScrollPane>
+    </VBox>
+</VBox>

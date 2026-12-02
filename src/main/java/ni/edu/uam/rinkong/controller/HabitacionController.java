@@ -14,6 +14,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import ni.edu.uam.rinkong.componentes.BuscadorTabla;
 import ni.edu.uam.rinkong.componentes.ComboBuscable;
 import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.ExportadorCsv;
 import ni.edu.uam.rinkong.componentes.Insignias;
 import ni.edu.uam.rinkong.componentes.Notificacion;
 import ni.edu.uam.rinkong.model.Habitacion;
@@ -219,5 +220,11 @@ public class HabitacionController {
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
+    }
+
+    // Exporta lo que muestra la tabla a un archivo CSV para Excel
+    @FXML
+    public void Exportar() {
+        ExportadorCsv.exportar(tablaHabitaciones, "Habitaciones");
     }
 }

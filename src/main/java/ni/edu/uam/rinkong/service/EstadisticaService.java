@@ -20,13 +20,14 @@ import java.util.stream.Collectors;
  * Cálculos de las estadísticas del hotel (no consulta la base: recibe las listas).
  *
  * Criterios:
- * - Una reserva genera ingreso si está Confirmada o Finalizada (las Canceladas no).
+ * - Una reserva genera ingreso si está Confirmada, En curso o Finalizada (las Canceladas no).
  * - Ingreso de una reserva = noches × precio por noche de la habitación.
  * - Una reserva pertenece al período según su fecha de entrada.
  */
 public class EstadisticaService {
 
     public static final String CONFIRMADA = "Confirmada";
+    public static final String EN_CURSO = "En curso";
     public static final String FINALIZADA = "Finalizada";
     public static final String CANCELADA = "Cancelada";
 
@@ -43,7 +44,7 @@ public class EstadisticaService {
     }
 
     public static boolean generaIngreso(Reserva r) {
-        return CONFIRMADA.equals(r.getEstado()) || FINALIZADA.equals(r.getEstado());
+        return CONFIRMADA.equals(r.getEstado()) || EN_CURSO.equals(r.getEstado()) || FINALIZADA.equals(r.getEstado());
     }
 
     public static long noches(Reserva r) {
@@ -103,10 +104,10 @@ public class EstadisticaService {
         return dias;
     }
 
-    /** Cantidad de reservas por estado, en orden fijo: Confirmada, Finalizada, Cancelada. */
+    /** Cantidad de reservas por estado, en orden fijo: Confirmada, En curso, Finalizada, Cancelada. */
     public Map<String, Long> reservasPorEstado(List<Reserva> enPeriodo) {
         Map<String, Long> estados = new LinkedHashMap<>();
-        for (String e : List.of(CONFIRMADA, FINALIZADA, CANCELADA)) {
+        for (String e : List.of(CONFIRMADA, EN_CURSO, FINALIZADA, CANCELADA)) {
             estados.put(e, enPeriodo.stream().filter(r -> e.equals(r.getEstado())).count());
         }
         return estados;
