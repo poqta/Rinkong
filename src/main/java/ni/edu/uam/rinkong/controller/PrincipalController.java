@@ -14,18 +14,23 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import ni.edu.uam.rinkong.PrincipalApplication;
 import ni.edu.uam.rinkong.componentes.Animaciones;
+import ni.edu.uam.rinkong.componentes.Dialogos;
 import ni.edu.uam.rinkong.componentes.Tema;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.model.Reserva;
+import ni.edu.uam.rinkong.model.Usuario;
+import ni.edu.uam.rinkong.seguridad.Sesion;
 import ni.edu.uam.rinkong.service.HabitacionService;
 import ni.edu.uam.rinkong.service.HuespedService;
 import ni.edu.uam.rinkong.service.ReservaService;
@@ -78,6 +83,30 @@ public class PrincipalController {
     private Button btnReportes;
     @FXML
     private Button btnOfertas;
+    @FXML
+    private Button btnEstadisticas;
+    @FXML
+    private Button btnUsuarios;
+    @FXML
+    private Label lblSeccionAdmin;
+    @FXML
+    private Label lblAvatarMenu;
+    @FXML
+    private Label lblUsuarioMenu;
+    @FXML
+    private Label lblRolMenu;
+    @FXML
+    private Label lblAvatar;
+    @FXML
+    private Label lblPerfilNombre;
+    @FXML
+    private Label lblPerfilRol;
+    @FXML
+    private GridPane gridAccesos;
+    @FXML
+    private Button btnAccesoHabitaciones;
+    @FXML
+    private Button btnAccesoEstadisticas;
     @FXML
     private ToggleButton tglModoOscuro;
     @FXML
@@ -158,8 +187,71 @@ public class PrincipalController {
             }
         });
 
+        mostrarUsuario();
+        aplicarPermisos();
+
         marcarActivo(btnInicio);
         Platform.runLater(this::cargarEstadisticas);
+    }
+
+    // ================================================================ SESIÓN Y PERMISOS
+
+    // Muestra el nombre, rol e iniciales del usuario que inició sesión
+    private void mostrarUsuario() {
+        Usuario u = Sesion.getUsuario();
+        String nombre = u == null ? "Invitado" : u.getNombre();
+        String rol = u == null ? "Sin sesión" : u.getRol();
+        String iniciales = inicialesDe(nombre);
+        lblUsuarioMenu.setText(nombre);
+        lblRolMenu.setText(rol);
+        lblAvatarMenu.setText(iniciales);
+        lblPerfilNombre.setText(nombre);
+        lblPerfilRol.setText(rol);
+        lblAvatar.setText(iniciales);
+    }
+
+    /**
+     * Recepcionista: Panel, Reservas, Huéspedes y Ofertas.
+     * Administrador: además Habitaciones, Reportes, Estadísticas y Usuarios.
+     */
+    private void aplicarPermisos() {
+        boolean admin = Sesion.esAdministrador();
+        for (javafx.scene.Node n : List.of(btnHabitaciones, btnReportes, btnEstadisticas,
+                lblSeccionAdmin, btnUsuarios, btnAccesoHabitaciones, btnAccesoEstadisticas)) {
+            n.setVisible(admin);
+            n.setManaged(admin);
+        }
+
+        // Reacomoda los accesos rápidos visibles en dos columnas, sin huecos
+        List<javafx.scene.Node> visibles = gridAccesos.getChildren().stream()
+                .filter(javafx.scene.Node::isVisible).toList();
+        gridAccesos.getChildren().setAll(visibles);
+        for (int i = 0; i < visibles.size(); i++) {
+            GridPane.setColumnIndex(visibles.get(i), i % 2);
+            GridPane.setRowIndex(visibles.get(i), i / 2);
+        }
+    }
+
+    /** Cierra la sesión y vuelve a la pantalla de inicio de sesión. */
+    @FXML
+    public void CerrarSesion() {
+        if (!Dialogos.confirmar(contenedor, "¿Cerrar sesión?",
+                "Volverá a la pantalla de inicio de sesión.", "Cerrar sesión", false)) {
+            return;
+        }
+        PrincipalApplication.mostrarLogin((Stage) contenedor.getScene().getWindow());
+    }
+
+    private static String inicialesDe(String nombre) {
+        // Toma la primera letra de las dos primeras palabras (ignora símbolos como "·")
+        StringBuilder ini = new StringBuilder();
+        for (String parte : nombre.trim().split("\\s+")) {
+            if (!parte.isEmpty() && Character.isLetter(parte.charAt(0))) {
+                ini.append(parte.charAt(0));
+                if (ini.length() == 2) break;
+            }
+        }
+        return ini.length() == 0 ? "?" : ini.toString().toUpperCase(ES);
     }
 
     // ================================================================ NAVEGACIÓN
@@ -174,6 +266,7 @@ public class PrincipalController {
 
     @FXML
     public void Habitaciones() {
+        if (!soloAdministrador()) return;
         mostrarModulo("habitacion-view.fxml", btnHabitaciones, null);
     }
 
@@ -189,12 +282,34 @@ public class PrincipalController {
 
     @FXML
     public void Reportes() {
+        if (!soloAdministrador()) return;
         mostrarModulo("reporte-view.fxml", btnReportes, null);
     }
 
     @FXML
     public void Ofertas() {
         mostrarModulo("oferta-view.fxml", btnOfertas, null);
+    }
+
+    @FXML
+    public void Estadisticas() {
+        if (soloAdministrador()) {
+            mostrarModulo("estadistica-view.fxml", btnEstadisticas, null);
+        }
+    }
+
+    @FXML
+    public void Usuarios() {
+        if (soloAdministrador()) {
+            mostrarModulo("usuario-view.fxml", btnUsuarios, null);
+        }
+    }
+
+    // Evita abrir módulos de administración con el rol Recepcionista
+    private boolean soloAdministrador() {
+        if (Sesion.esAdministrador()) return true;
+        mostrarError("Esta sección solo está disponible para el rol Administrador.");
+        return false;
     }
 
     /**
@@ -222,7 +337,8 @@ public class PrincipalController {
 
     // Resalta en el menú el módulo que está abierto
     private void marcarActivo(Button activo) {
-        for (Button b : List.of(btnInicio, btnHabitaciones, btnHuespedes, btnReservas, btnReportes, btnOfertas)) {
+        for (Button b : List.of(btnInicio, btnHabitaciones, btnHuespedes, btnReservas, btnReportes, btnOfertas,
+                btnEstadisticas, btnUsuarios)) {
             b.getStyleClass().remove("activo");
         }
         activo.getStyleClass().add("activo");

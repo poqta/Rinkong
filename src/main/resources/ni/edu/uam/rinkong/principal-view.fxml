@@ -14,7 +14,7 @@
 
     <!-- ============================================================ MENÚ LATERAL -->
     <left>
-        <VBox minWidth="224.0" prefWidth="236.0" spacing="4.0" styleClass="sidebar">
+        <VBox minWidth="224.0" prefWidth="236.0" spacing="10.0" styleClass="sidebar">
 
             <HBox alignment="CENTER_LEFT" spacing="12.0">
                 <ImageView fitHeight="42.0" fitWidth="42.0" preserveRatio="true" smooth="true">
@@ -31,59 +31,78 @@
                 </VBox>
             </HBox>
 
-            <Region prefHeight="22.0" />
+            <!-- Opciones del menú (se desplazan si la ventana es baja) -->
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente" VBox.vgrow="ALWAYS">
+                <VBox spacing="3.0">
+                    <padding><Insets top="12.0" /></padding>
 
-            <Label styleClass="menu-seccion" text="GENERAL">
-                <VBox.margin><Insets bottom="4.0" left="10.0" /></VBox.margin>
-            </Label>
+                    <Label styleClass="menu-seccion" text="GENERAL">
+                        <VBox.margin><Insets bottom="4.0" left="10.0" /></VBox.margin>
+                    </Label>
+                    <Button fx:id="btnInicio" maxWidth="Infinity" mnemonicParsing="false" onAction="#Inicio" styleClass="menu-boton" text="Panel de inicio">
+                        <graphic><Region styleClass="icono,icono-inicio" /></graphic>
+                        <tooltip><Tooltip text="Resumen del día" /></tooltip>
+                    </Button>
 
-            <Button fx:id="btnInicio" maxWidth="Infinity" mnemonicParsing="false" onAction="#Inicio" styleClass="menu-boton" text="Panel de inicio">
-                <graphic><Region styleClass="icono,icono-inicio" /></graphic>
-                <tooltip><Tooltip text="Resumen del día" /></tooltip>
-            </Button>
+                    <Label styleClass="menu-seccion" text="OPERACIÓN">
+                        <VBox.margin><Insets bottom="4.0" left="10.0" top="14.0" /></VBox.margin>
+                    </Label>
+                    <Button fx:id="btnReservas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reservas" styleClass="menu-boton" text="Reservas">
+                        <graphic><Region styleClass="icono,icono-reservas" /></graphic>
+                        <tooltip><Tooltip text="Crear, editar, cancelar y hacer check-out" /></tooltip>
+                    </Button>
+                    <Button fx:id="btnHabitaciones" maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="menu-boton" text="Habitaciones">
+                        <graphic><Region styleClass="icono,icono-habitaciones" /></graphic>
+                        <tooltip><Tooltip text="Registrar habitaciones, precios y estado" /></tooltip>
+                    </Button>
+                    <Button fx:id="btnHuespedes" maxWidth="Infinity" mnemonicParsing="false" onAction="#Huespedes" styleClass="menu-boton" text="Huéspedes">
+                        <graphic><Region styleClass="icono,icono-huespedes" /></graphic>
+                        <tooltip><Tooltip text="Datos de contacto de los clientes" /></tooltip>
+                    </Button>
 
-            <Label styleClass="menu-seccion" text="OPERACIÓN">
-                <VBox.margin><Insets bottom="4.0" left="10.0" top="16.0" /></VBox.margin>
-            </Label>
+                    <Label fx:id="lblSeccionGestion" styleClass="menu-seccion" text="GESTIÓN">
+                        <VBox.margin><Insets bottom="4.0" left="10.0" top="14.0" /></VBox.margin>
+                    </Label>
+                    <Button fx:id="btnOfertas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Ofertas" styleClass="menu-boton" text="Ofertas">
+                        <graphic><Region styleClass="icono,icono-ofertas" /></graphic>
+                        <tooltip><Tooltip text="Promociones guardadas en Supabase" /></tooltip>
+                    </Button>
+                    <Button fx:id="btnReportes" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" styleClass="menu-boton" text="Reportes">
+                        <graphic><Region styleClass="icono,icono-reportes" /></graphic>
+                        <tooltip><Tooltip text="Reportes PDF con JasperReports" /></tooltip>
+                    </Button>
+                    <Button fx:id="btnEstadisticas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Estadisticas" styleClass="menu-boton" text="Estadísticas">
+                        <graphic><Region styleClass="icono,icono-estadisticas" /></graphic>
+                        <tooltip><Tooltip text="Ingresos, ocupación y gráficos" /></tooltip>
+                    </Button>
 
-            <Button fx:id="btnReservas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reservas" styleClass="menu-boton" text="Reservas">
-                <graphic><Region styleClass="icono,icono-reservas" /></graphic>
-                <tooltip><Tooltip text="Crear, editar, cancelar y hacer check-out" /></tooltip>
-            </Button>
-            <Button fx:id="btnHabitaciones" maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="menu-boton" text="Habitaciones">
-                <graphic><Region styleClass="icono,icono-habitaciones" /></graphic>
-                <tooltip><Tooltip text="Registrar habitaciones, precios y estado" /></tooltip>
-            </Button>
-            <Button fx:id="btnHuespedes" maxWidth="Infinity" mnemonicParsing="false" onAction="#Huespedes" styleClass="menu-boton" text="Huéspedes">
-                <graphic><Region styleClass="icono,icono-huespedes" /></graphic>
-                <tooltip><Tooltip text="Datos de contacto de los clientes" /></tooltip>
-            </Button>
-
-            <Label styleClass="menu-seccion" text="GESTIÓN">
-                <VBox.margin><Insets bottom="4.0" left="10.0" top="16.0" /></VBox.margin>
-            </Label>
-
-            <Button fx:id="btnOfertas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Ofertas" styleClass="menu-boton" text="Ofertas">
-                <graphic><Region styleClass="icono,icono-ofertas" /></graphic>
-                <tooltip><Tooltip text="Promociones guardadas en Supabase" /></tooltip>
-            </Button>
-            <Button fx:id="btnReportes" maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" styleClass="menu-boton" text="Reportes">
-                <graphic><Region styleClass="icono,icono-reportes" /></graphic>
-                <tooltip><Tooltip text="Reportes PDF con JasperReports" /></tooltip>
-            </Button>
-
-            <Region VBox.vgrow="ALWAYS" />
+                    <Label fx:id="lblSeccionAdmin" styleClass="menu-seccion" text="ADMINISTRACIÓN">
+                        <VBox.margin><Insets bottom="4.0" left="10.0" top="14.0" /></VBox.margin>
+                    </Label>
+                    <Button fx:id="btnUsuarios" maxWidth="Infinity" mnemonicParsing="false" onAction="#Usuarios" styleClass="menu-boton" text="Usuarios">
+                        <graphic><Region styleClass="icono,icono-usuarios" /></graphic>
+                        <tooltip><Tooltip text="Cuentas del personal y sus roles" /></tooltip>
+                    </Button>
+                </VBox>
+            </ScrollPane>
 
             <!-- Cambia toda la aplicación entre modo claro y oscuro -->
             <ToggleButton fx:id="tglModoOscuro" maxWidth="Infinity" mnemonicParsing="false" styleClass="toggle-tema" text="Modo oscuro">
                 <graphic><Region fx:id="icoTema" styleClass="icono,icono-luna" /></graphic>
-                <VBox.margin><Insets bottom="8.0" /></VBox.margin>
             </ToggleButton>
 
-            <VBox spacing="2.0" styleClass="version-caja">
-                <Label styleClass="version-titulo" text="Rinkong · UAM" />
-                <Label styleClass="version-texto" text="Sistema de reservas · v2.0" />
-            </VBox>
+            <!-- Usuario conectado -->
+            <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="usuario-caja">
+                <Label fx:id="lblAvatarMenu" styleClass="avatar,avatar-menu" text="--" />
+                <VBox spacing="1.0" HBox.hgrow="ALWAYS">
+                    <Label fx:id="lblUsuarioMenu" styleClass="version-titulo" text="Usuario" />
+                    <Label fx:id="lblRolMenu" styleClass="version-texto" text="Rol" />
+                </VBox>
+                <Button fx:id="btnCerrarSesion" mnemonicParsing="false" onAction="#CerrarSesion" styleClass="boton-icono-menu">
+                    <graphic><Region styleClass="icono,icono-salida" /></graphic>
+                    <tooltip><Tooltip text="Cerrar sesión" /></tooltip>
+                </Button>
+            </HBox>
         </VBox>
     </left>
 
@@ -109,17 +128,10 @@
                             <graphic><Region style="-fx-background-color: white;" styleClass="icono,icono-mas" /></graphic>
                         </Button>
                         <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" spacing="10.0" styleClass="perfil">
-                            <ImageView fitHeight="32.0" fitWidth="32.0" preserveRatio="true" smooth="true">
-                                <image>
-                                    <Image url="@img/logo.png" />
-                                </image>
-                                <clip>
-                                    <Circle centerX="16.0" centerY="16.0" radius="16.0" />
-                                </clip>
-                            </ImageView>
+                            <Label fx:id="lblAvatar" styleClass="avatar" text="--" />
                             <VBox>
-                                <Label styleClass="perfil-nombre" text="Administrador" />
-                                <Label styleClass="perfil-rol" text="Recepción" />
+                                <Label fx:id="lblPerfilNombre" styleClass="perfil-nombre" text="Usuario" />
+                                <Label fx:id="lblPerfilRol" styleClass="perfil-rol" text="Rol" />
                             </VBox>
                         </HBox>
                     </HBox>
@@ -209,7 +221,7 @@
 
                             <VBox spacing="10.0" styleClass="tarjeta">
                                 <Label styleClass="seccion-titulo" text="Accesos rápidos" />
-                                <GridPane hgap="10.0" vgap="10.0">
+                                <GridPane fx:id="gridAccesos" hgap="10.0" vgap="10.0">
                                     <columnConstraints>
                                         <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
                                         <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
@@ -217,14 +229,14 @@
                                     <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Huespedes" styleClass="accion-rapida" text="Nuevo huésped" GridPane.columnIndex="0" GridPane.rowIndex="0">
                                         <graphic><Region styleClass="icono,icono-huespedes" /></graphic>
                                     </Button>
-                                    <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="accion-rapida" text="Habitaciones" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Button fx:id="btnAccesoHabitaciones" maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="accion-rapida" text="Habitaciones" GridPane.columnIndex="1" GridPane.rowIndex="0">
                                         <graphic><Region styleClass="icono,icono-habitaciones" /></graphic>
                                     </Button>
                                     <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Ofertas" styleClass="accion-rapida" text="Crear oferta" GridPane.columnIndex="0" GridPane.rowIndex="1">
                                         <graphic><Region styleClass="icono,icono-ofertas" /></graphic>
                                     </Button>
-                                    <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#Reportes" styleClass="accion-rapida" text="Ver reportes" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                        <graphic><Region styleClass="icono,icono-reportes" /></graphic>
+                                    <Button fx:id="btnAccesoEstadisticas" maxWidth="Infinity" mnemonicParsing="false" onAction="#Estadisticas" styleClass="accion-rapida" text="Estadísticas" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                        <graphic><Region styleClass="icono,icono-estadisticas" /></graphic>
                                     </Button>
                                 </GridPane>
                             </VBox>

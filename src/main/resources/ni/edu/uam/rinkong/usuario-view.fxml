@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<VBox prefHeight="680.0" prefWidth="1080.0" spacing="20.0" styleClass="modulo" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.UsuarioController">
+    <padding>
+        <Insets bottom="24.0" left="30.0" right="30.0" top="22.0" />
+    </padding>
+
+    <!-- Encabezado -->
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <VBox spacing="4.0">
+            <Label styleClass="miga" text="INICIO  ›  USUARIOS" />
+            <Label styleClass="titulo-pagina" text="Usuarios del sistema" />
+            <Label styleClass="subtitulo" text="Cree cuentas para el personal, asigne su rol y restablezca contraseñas" />
+        </VBox>
+        <Region HBox.hgrow="ALWAYS" />
+        <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" spacing="8.0" styleClass="chip">
+            <Circle fill="#C59D5F" radius="4.0" />
+            <Label styleClass="chip-texto" text="Solo administradores" />
+        </HBox>
+    </HBox>
+
+    <HBox spacing="20.0" VBox.vgrow="ALWAYS">
+
+        <!-- Formulario -->
+        <VBox minWidth="290.0" prefWidth="320.0" spacing="8.0" styleClass="tarjeta">
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <StackPane styleClass="kpi-icono-caja,kpi-dorado">
+                    <Region styleClass="icono,icono-grande,icono-usuarios" />
+                </StackPane>
+                <VBox spacing="2.0">
+                    <Label styleClass="tarjeta-titulo" text="Datos del usuario" />
+                    <Label fx:id="lblModo" styleClass="tarjeta-subtitulo" text="Nuevo usuario" />
+                </VBox>
+            </HBox>
+
+            <Separator opacity="0.5">
+                <VBox.margin><Insets bottom="4.0" top="4.0" /></VBox.margin>
+            </Separator>
+
+            <Label styleClass="etiqueta-campo" text="NOMBRE COMPLETO" />
+            <TextField fx:id="txtNombre" promptText="Ej. María López" styleClass="campo" />
+
+            <Label styleClass="etiqueta-campo" text="USUARIO (PARA INICIAR SESIÓN)" />
+            <TextField fx:id="txtUsuario" promptText="Ej. mlopez" styleClass="campo" />
+
+            <Label styleClass="etiqueta-campo" text="ROL" />
+            <ComboBox fx:id="cmbRol" maxWidth="Infinity" styleClass="campo" />
+            <Label fx:id="lblDescripcionRol" maxWidth="Infinity" styleClass="tarjeta-subtitulo" wrapText="true" />
+
+            <Label fx:id="lblContrasena" styleClass="etiqueta-campo" text="CONTRASEÑA">
+                <VBox.margin><Insets top="4.0" /></VBox.margin>
+            </Label>
+            <PasswordField fx:id="txtContrasena" promptText="Mínimo 6 caracteres" styleClass="campo" />
+            <PasswordField fx:id="txtConfirmar" promptText="Repita la contraseña" styleClass="campo" />
+
+            <CheckBox fx:id="chkActivo" selected="true" styleClass="texto-leyenda" text="Usuario activo (puede iniciar sesión)">
+                <VBox.margin><Insets top="4.0" /></VBox.margin>
+            </CheckBox>
+
+            <Button fx:id="btnGuardar" maxWidth="Infinity" mnemonicParsing="false" onAction="#Guardar" styleClass="boton,boton-primario" text="Crear usuario">
+                <VBox.margin><Insets top="8.0" /></VBox.margin>
+            </Button>
+            <Button fx:id="btnActualizar" maxWidth="Infinity" mnemonicParsing="false" onAction="#Actualizar" styleClass="boton,boton-exito" text="Guardar cambios" />
+            <Button fx:id="btnLimpiar" maxWidth="Infinity" mnemonicParsing="false" onAction="#Limpiar" styleClass="boton-secundario" text="Nuevo usuario / limpiar" />
+
+            <Label fx:id="lblMensaje" maxWidth="Infinity" styleClass="mensaje" wrapText="true" />
+        </VBox>
+
+        <!-- Tabla -->
+        <VBox spacing="12.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <VBox spacing="2.0">
+                    <Label styleClass="tarjeta-titulo" text="Personal registrado" />
+                    <Label styleClass="tarjeta-subtitulo" text="Seleccione una fila para editarla" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblConteo" minWidth="-Infinity" styleClass="resultado" />
+                <TextField fx:id="txtBuscar" minWidth="160.0" prefWidth="230.0" promptText="Buscar por nombre, usuario o rol…" styleClass="buscador" />
+            </HBox>
+
+            <Separator opacity="0.5" />
+
+            <TableView fx:id="tablaUsuarios" styleClass="tabla" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
+                </columnResizePolicy>
+                <columns>
+                    <TableColumn fx:id="colNombre" prefWidth="180.0" text="Nombre" />
+                    <TableColumn fx:id="colUsuario" prefWidth="110.0" text="Usuario" />
+                    <TableColumn fx:id="colRol" prefWidth="120.0" text="Rol" />
+                    <TableColumn fx:id="colEstado" prefWidth="90.0" text="Estado" />
+                    <TableColumn fx:id="colUltimoAcceso" prefWidth="140.0" text="Último acceso" />
+                </columns>
+                <placeholder>
+                    <Label text="No hay usuarios registrados" />
+                </placeholder>
+            </TableView>
+        </VBox>
+    </HBox>
+</VBox>

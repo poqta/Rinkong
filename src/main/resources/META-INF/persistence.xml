@@ -12,6 +12,7 @@
         <class>ni.edu.uam.rinkong.model.Habitacion</class>
         <class>ni.edu.uam.rinkong.model.Huesped</class>
         <class>ni.edu.uam.rinkong.model.Reserva</class>
+        <class>ni.edu.uam.rinkong.model.Usuario</class>
 
         <properties>
 

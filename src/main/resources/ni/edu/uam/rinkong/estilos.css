@@ -974,3 +974,198 @@
     -fx-font-size: 11px;
     -fx-padding: 6 10 6 10;
 }
+
+/* ============================================================ INICIO DE SESIÓN */
+
+.login-marca {
+    -fx-background-color: linear-gradient(to bottom right, #0F2233, #1F4E6B);
+}
+
+.login-etiqueta {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #C59D5F;
+}
+
+.login-marca-titulo {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 44px;
+    -fx-text-fill: white;
+}
+
+.login-marca-texto {
+    -fx-font-size: 14px;
+    -fx-text-fill: #C8D5E1;
+}
+
+.login-icono {
+    -fx-background-color: #C59D5F;
+}
+
+.login-punto {
+    -fx-font-size: 13px;
+    -fx-text-fill: #E5ECF2;
+}
+
+.login-pie {
+    -fx-font-size: 11px;
+    -fx-text-fill: #7F98AE;
+}
+
+.login-tarjeta {
+    -fx-padding: 34 36 30 36;
+}
+
+.login-boton {
+    -fx-pref-height: 42px;
+    -fx-font-size: 13px;
+}
+
+.login-error {
+    -fx-background-color: #F8E5E3;
+    -fx-text-fill: #A8443D;
+    -fx-background-radius: 8;
+    -fx-padding: 8 10 8 10;
+    -fx-font-size: 12px;
+}
+
+.login-aviso {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #A57D3E;
+}
+
+/* ============================================================ USUARIO EN EL MENÚ */
+
+.usuario-caja {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-background-radius: 12;
+    -fx-padding: 10 8 10 10;
+}
+
+.avatar-menu {
+    -fx-background-color: #C59D5F;
+    -fx-text-fill: #0F2233;
+}
+
+.boton-icono-menu {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-padding: 8;
+}
+
+.boton-icono-menu .icono {
+    -fx-background-color: #8FA6BA;
+}
+
+.boton-icono-menu:hover {
+    -fx-background-color: rgba(194, 85, 77, 0.25);
+}
+
+.boton-icono-menu:hover .icono {
+    -fx-background-color: #F2B8B3;
+}
+
+/* Íconos nuevos */
+.icono-estadisticas { -fx-shape: "M3 3 L5 3 L5 19 L21 19 L21 21 L3 21 Z M7 15 L11 10 L14 13 L19 6 L20.6 7.2 L14.2 16 L11.2 13 L8.6 16.2 Z"; }
+.icono-usuarios     { -fx-shape: "M12 2 L20 5 L20 11 C20 16 16.6 20.4 12 22 C7.4 20.4 4 16 4 11 L4 5 Z M12 7 C10.6 7 9.5 8.1 9.5 9.5 C9.5 10.9 10.6 12 12 12 C13.4 12 14.5 10.9 14.5 9.5 C14.5 8.1 13.4 7 12 7 Z M7.8 16.5 C8.6 14.6 10.2 13.5 12 13.5 C13.8 13.5 15.4 14.6 16.2 16.5 C15.1 17.8 13.7 18.8 12 19.4 C10.3 18.8 8.9 17.8 7.8 16.5 Z"; }
+.icono-ingresos     { -fx-shape: "M11 2 L13 2 L13 4.1 C15.3 4.5 17 6 17.2 8 L15.2 8 C15 6.9 13.8 6 12 6 C10.1 6 9 6.9 9 8 C9 9.2 10 9.8 12.3 10.3 C15.4 11 17.4 12.1 17.4 14.8 C17.4 17 15.6 18.6 13 19 L13 22 L11 22 L11 19 C8.4 18.6 6.7 17 6.5 14.8 L8.5 14.8 C8.7 16.1 10 17.1 12 17.1 C14.2 17.1 15.4 16.1 15.4 14.9 C15.4 13.6 14.4 13 11.9 12.4 C9 11.8 7 10.7 7 8.1 C7 6.1 8.6 4.5 11 4.1 Z"; }
+
+/* Insignias de rol y estado de usuario */
+.badge-administrador,
+.tabla .table-row-cell .label.badge-administrador { -fx-background-color: #F6EEDF; -fx-text-fill: #8A6526; }
+.badge-recepcionista,
+.tabla .table-row-cell .label.badge-recepcionista { -fx-background-color: #D3E4EF; -fx-text-fill: #1F4E6B; }
+.badge-activo,
+.tabla .table-row-cell .label.badge-activo { -fx-background-color: #E6F4EE; -fx-text-fill: #2F7A5F; }
+.badge-inactivo,
+.tabla .table-row-cell .label.badge-inactivo { -fx-background-color: #EEEDEA; -fx-text-fill: #5F5B53; }
+
+/* ============================================================ GRÁFICOS */
+
+.grafico {
+    -fx-padding: 6 0 0 0;
+}
+
+.grafico .chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.grafico .chart-vertical-grid-lines {
+    -fx-stroke: transparent;
+}
+
+.grafico .chart-horizontal-grid-lines {
+    -fx-stroke: -rk-borde;
+    -fx-stroke-dash-array: 4 4;
+}
+
+.grafico .chart-alternative-row-fill,
+.grafico .chart-alternative-column-fill {
+    -fx-fill: transparent;
+    -fx-stroke: transparent;
+}
+
+.grafico .chart-vertical-zero-line,
+.grafico .chart-horizontal-zero-line {
+    -fx-stroke: -rk-borde-fuerte;
+}
+
+.grafico .axis {
+    -fx-tick-label-fill: -rk-texto-2;
+    -fx-tick-label-font-size: 10px;
+    -fx-border-color: transparent;
+}
+
+.grafico .axis-tick-mark,
+.grafico .axis-minor-tick-mark {
+    -fx-stroke: transparent;
+}
+
+.grafico .default-color0.chart-bar {
+    -fx-bar-fill: -rk-primario;
+    -fx-background-radius: 5 5 0 0;
+}
+
+.grafico-dorado .default-color0.chart-bar {
+    -fx-bar-fill: -rk-acento;
+    -fx-background-radius: 0 5 5 0;
+}
+
+.grafico .chart-bar:hover {
+    -fx-opacity: 0.8;
+}
+
+.grafico .default-color0.chart-series-area-fill {
+    -fx-fill: linear-gradient(to bottom, rgba(197, 157, 95, 0.45), rgba(197, 157, 95, 0.03));
+}
+
+.grafico .default-color0.chart-series-area-line {
+    -fx-stroke: -rk-acento;
+    -fx-stroke-width: 2.5;
+}
+
+/* Pastel: Confirmada (azul), Finalizada (verde), Cancelada (rojo) */
+.grafico .default-color0.chart-pie { -fx-pie-color: #1F4E6B; }
+.grafico .default-color1.chart-pie { -fx-pie-color: #2F8F6F; }
+.grafico .default-color2.chart-pie { -fx-pie-color: #C2554D; }
+
+.grafico .chart-pie {
+    -fx-border-color: -rk-tarjeta;
+    -fx-border-width: 2;
+}
+
+.grafico .chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 6;
+}
+
+.grafico .chart-legend-item {
+    -fx-text-fill: -rk-texto;
+    -fx-font-size: 12px;
+}
+
+.grafico .chart-legend-item-symbol {
+    -fx-background-radius: 5;
+}

@@ -4,6 +4,8 @@ import ni.edu.uam.rinkong.dao.HabitacionDAO;
 import ni.edu.uam.rinkong.model.Habitacion;
 
 import java.math.BigDecimal;
+import ni.edu.uam.rinkong.seguridad.Sesion;
+
 import java.util.List;
 
 public class HabitacionService {
@@ -13,6 +15,7 @@ public class HabitacionService {
 
     // Valida los datos antes de guardar una nueva habitación
     public Habitacion guardar(Habitacion habitacion) {
+        Sesion.exigirAdministrador();
         validar(habitacion);
         dao.guardar(habitacion);
         return habitacion;
@@ -31,6 +34,7 @@ public class HabitacionService {
 
     // Valida los datos y el ID antes de actualizar una habitación
     public Habitacion actualizar(Habitacion habitacion) {
+        Sesion.exigirAdministrador();
         validar(habitacion);
         validarId(habitacion.getIdHabitacion());
         dao.actualizar(habitacion);
@@ -39,6 +43,7 @@ public class HabitacionService {
 
     // Valida el ID antes de eliminar una habitación
     public void eliminar(Long id) {
+        Sesion.exigirAdministrador();
         validarId(id);
         dao.eliminar(id);
     }

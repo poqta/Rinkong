@@ -84,3 +84,25 @@
 .tile-disponible    .tile-estado { -fx-text-fill: #6FD3A8; }
 .tile-ocupada       .tile-estado { -fx-text-fill: #E3C489; }
 .tile-mantenimiento .tile-estado { -fx-text-fill: #B4B0A8; }
+
+.login-marca {
+    -fx-background-color: linear-gradient(to bottom right, #09121B, #163049);
+}
+
+.login-error {
+    -fx-background-color: #3A1F1D;
+    -fx-text-fill: #F2A49D;
+}
+
+.badge-administrador,
+.tabla .table-row-cell .label.badge-administrador { -fx-background-color: #2A2519; -fx-text-fill: #E3C489; }
+.badge-recepcionista,
+.tabla .table-row-cell .label.badge-recepcionista { -fx-background-color: #234A66; -fx-text-fill: #A9D3E8; }
+.badge-activo,
+.tabla .table-row-cell .label.badge-activo { -fx-background-color: #16342A; -fx-text-fill: #6FD3A8; }
+.badge-inactivo,
+.tabla .table-row-cell .label.badge-inactivo { -fx-background-color: #242A33; -fx-text-fill: #B4B0A8; }
+
+.grafico .default-color0.chart-pie { -fx-pie-color: #3B7EA1; }
+.grafico .default-color1.chart-pie { -fx-pie-color: #3FAE86; }
+.grafico .default-color2.chart-pie { -fx-pie-color: #D9645B; }

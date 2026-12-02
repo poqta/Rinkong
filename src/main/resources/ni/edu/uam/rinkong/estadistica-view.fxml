@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.EstadisticaController">
+    <VBox prefWidth="1080.0" spacing="18.0" styleClass="modulo">
+        <padding>
+            <Insets bottom="24.0" left="30.0" right="30.0" top="22.0" />
+        </padding>
+
+        <!-- Encabezado con selector de período -->
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <VBox spacing="4.0">
+                <Label styleClass="miga" text="INICIO  ›  ESTADÍSTICAS" />
+                <Label styleClass="titulo-pagina" text="Estadísticas del hotel" />
+                <Label styleClass="subtitulo" text="Ingresos, ocupación y comportamiento de las reservas" />
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <VBox spacing="6.0">
+                <Label styleClass="etiqueta-campo" text="PERÍODO" />
+                <ComboBox fx:id="cmbPeriodo" prefWidth="200.0" styleClass="campo" />
+            </VBox>
+        </HBox>
+
+        <!-- Indicadores -->
+        <HBox spacing="18.0">
+            <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-dorado" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-ingresos" /></StackPane>
+                <VBox spacing="2.0">
+                    <Label styleClass="kpi-etiqueta" text="INGRESOS" />
+                    <Label fx:id="lblIngresos" styleClass="kpi-valor" text="\$0" />
+                    <Label fx:id="lblIngresosNota" styleClass="kpi-nota" text="Reservas confirmadas y finalizadas" />
+                </VBox>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-azul" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-habitaciones" /></StackPane>
+                <VBox spacing="2.0">
+                    <Label styleClass="kpi-etiqueta" text="NOCHES VENDIDAS" />
+                    <Label fx:id="lblNoches" styleClass="kpi-valor" text="0" />
+                    <Label fx:id="lblReservasNota" styleClass="kpi-nota" text="0 reservas en el período" />
+                </VBox>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-verde" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-ofertas" /></StackPane>
+                <VBox spacing="2.0">
+                    <Label styleClass="kpi-etiqueta" text="TARIFA PROMEDIO" />
+                    <Label fx:id="lblTarifa" styleClass="kpi-valor" text="\$0" />
+                    <Label styleClass="kpi-nota" text="Ingreso por noche vendida" />
+                </VBox>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-morado" HBox.hgrow="ALWAYS">
+                <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-salida" /></StackPane>
+                <VBox spacing="2.0">
+                    <Label styleClass="kpi-etiqueta" text="CANCELACIONES" />
+                    <Label fx:id="lblCancelacion" styleClass="kpi-valor" text="0 %" />
+                    <Label styleClass="kpi-nota" text="Del total de reservas del período" />
+                </VBox>
+            </HBox>
+        </HBox>
+
+        <!-- Gráficos -->
+        <GridPane hgap="18.0" vgap="18.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="58.0" />
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="42.0" />
+            </columnConstraints>
+
+            <VBox spacing="6.0" styleClass="tarjeta" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="seccion-titulo" text="Ingresos por mes" />
+                <Label styleClass="tarjeta-subtitulo" text="Según el mes de entrada de la reserva · pase el mouse sobre una barra" />
+                <BarChart fx:id="graficoIngresos" animated="true" legendVisible="false" prefHeight="300.0" styleClass="grafico">
+                    <xAxis><CategoryAxis side="BOTTOM" /></xAxis>
+                    <yAxis><NumberAxis side="LEFT" /></yAxis>
+                </BarChart>
+            </VBox>
+
+            <VBox spacing="6.0" styleClass="tarjeta" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="seccion-titulo" text="Reservas por estado" />
+                <Label styleClass="tarjeta-subtitulo" text="Reservas que entran en el período" />
+                <PieChart fx:id="graficoEstados" animated="true" labelsVisible="false" legendSide="RIGHT" prefHeight="300.0" styleClass="grafico" />
+            </VBox>
+
+            <VBox spacing="6.0" styleClass="tarjeta" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="seccion-titulo" text="Ocupación de los últimos 30 días" />
+                <Label fx:id="lblOcupacionPromedio" styleClass="tarjeta-subtitulo" text="Porcentaje de habitaciones operativas ocupadas cada día" />
+                <AreaChart fx:id="graficoOcupacion" animated="true" createSymbols="false" legendVisible="false" prefHeight="280.0" styleClass="grafico">
+                    <xAxis><NumberAxis fx:id="ejeDias" autoRanging="false" lowerBound="0" minorTickVisible="false" side="BOTTOM" tickUnit="7" upperBound="29" /></xAxis>
+                    <yAxis><NumberAxis autoRanging="false" lowerBound="0" minorTickVisible="false" side="LEFT" tickUnit="25" upperBound="100" /></yAxis>
+                </AreaChart>
+            </VBox>
+
+            <VBox spacing="6.0" styleClass="tarjeta" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="seccion-titulo" text="Ingresos por tipo de habitación" />
+                <Label styleClass="tarjeta-subtitulo" text="Qué tipo de habitación genera más ingresos" />
+                <BarChart fx:id="graficoTipos" animated="true" legendVisible="false" prefHeight="280.0" styleClass="grafico">
+                    <xAxis><NumberAxis side="BOTTOM" /></xAxis>
+                    <yAxis><CategoryAxis side="LEFT" /></yAxis>
+                </BarChart>
+            </VBox>
+        </GridPane>
+    </VBox>
+</ScrollPane>

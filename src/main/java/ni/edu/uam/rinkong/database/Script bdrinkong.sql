@@ -41,6 +41,19 @@ CREATE TABLE IF NOT EXISTS hotel.reserva (
     CONSTRAINT chk_estado_reserva CHECK (estado IN ('Confirmada', 'Cancelada', 'Finalizada'))
 );
 
+-- Tabla usuario (personal del hotel que inicia sesión)
+-- La contraseña se guarda cifrada con PBKDF2 (nunca en texto plano).
+CREATE TABLE IF NOT EXISTS hotel.usuario (
+    id_usuario BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario VARCHAR(30) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    contrasena_hash VARCHAR(200) NOT NULL,
+    rol VARCHAR(20) NOT NULL DEFAULT 'Recepcionista',
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    ultimo_acceso TIMESTAMP,
+    CONSTRAINT chk_rol_usuario CHECK (rol IN ('Administrador', 'Recepcionista'))
+);
+
 -- Insercion de habitaciones
 INSERT INTO hotel.habitacion (numero, tipo, precio_noche, estado) VALUES
   ('101', 'Individual', 45.00, 'Disponible'),
@@ -166,12 +179,22 @@ FROM (VALUES
 JOIN hotel.habitacion h ON h.numero = v.numero
 JOIN hotel.huesped g ON g.documento = v.documento;
 
+
+-- Usuarios de prueba (cambie las contraseñas desde el módulo Usuarios):
+--   admin      / admin123      -> Administrador
+--   recepcion  / recepcion123  -> Recepcionista
+INSERT INTO hotel.usuario (usuario, nombre, contrasena_hash, rol) VALUES
+  ('admin', 'Administrador General', 'pbkdf2$120000$MthxqYJmZgtRMeLHEx/cEw==$Anx2qcs9+dEkU4XXoZoZoRbStR2rx+xaIfmet/wHO3U=', 'Administrador'),
+  ('recepcion', 'Recepción · Turno día', 'pbkdf2$120000$6rZicjVmD7uhr4KLLcPr/g==$CJ6+OtSTR5w6XdeTGmOqsFC3zQjZyLAWhLiHwAh/15c=', 'Recepcionista')
+ON CONFLICT (usuario) DO NOTHING;
+
 COMMIT;
 
 --VERIFICACIÓN
 SELECT 'Habitaciones' AS tabla, count(*) AS registros FROM hotel.habitacion
 UNION ALL SELECT 'Huéspedes', count(*) FROM hotel.huesped
 UNION ALL SELECT 'Reservas', count(*) FROM hotel.reserva
+UNION ALL SELECT 'Usuarios', count(*) FROM hotel.usuario
 UNION ALL SELECT 'Reservas confirmadas', count(*) FROM hotel.reserva WHERE estado = 'Confirmada'
 UNION ALL SELECT 'Ocupadas hoy', count(DISTINCT id_habitacion) FROM hotel.reserva
           WHERE estado = 'Confirmada' AND fecha_entrada <= CURRENT_DATE AND fecha_salida > CURRENT_DATE;

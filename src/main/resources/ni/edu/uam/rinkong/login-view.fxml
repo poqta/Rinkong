@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<HBox prefHeight="620.0" prefWidth="1000.0" styleClass="principal" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.LoginController">
+
+    <!-- Panel de marca -->
+    <VBox alignment="CENTER_LEFT" minWidth="380.0" prefWidth="440.0" spacing="14.0" styleClass="login-marca">
+        <padding>
+            <Insets bottom="44.0" left="48.0" right="48.0" top="44.0" />
+        </padding>
+
+        <ImageView fitHeight="64.0" fitWidth="64.0" preserveRatio="true" smooth="true">
+            <image>
+                <Image url="@img/logo.png" />
+            </image>
+            <clip>
+                <Rectangle arcHeight="20.0" arcWidth="20.0" height="64.0" width="64.0" />
+            </clip>
+        </ImageView>
+
+        <Label styleClass="login-etiqueta" text="HOTEL · SISTEMA DE RESERVAS" />
+        <Label styleClass="login-marca-titulo" text="Rinkong" />
+        <Label styleClass="login-marca-texto" text="Gestione reservas, huéspedes y habitaciones desde un solo lugar." wrapText="true" />
+
+        <Region prefHeight="18.0" />
+
+        <VBox spacing="12.0">
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <Region styleClass="icono,icono-reservas,login-icono" />
+                <Label styleClass="login-punto" text="Reservas sin choques de fechas" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <Region styleClass="icono,icono-estadisticas,login-icono" />
+                <Label styleClass="login-punto" text="Ocupación e ingresos en tiempo real" />
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <Region styleClass="icono,icono-usuarios,login-icono" />
+                <Label styleClass="login-punto" text="Acceso por roles: administrador y recepción" />
+            </HBox>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS" />
+        <Label styleClass="login-pie" text="Rinkong · UAM · v2.0" />
+    </VBox>
+
+    <!-- Formulario -->
+    <StackPane HBox.hgrow="ALWAYS">
+        <VBox fx:id="tarjeta" maxHeight="-Infinity" maxWidth="380.0" spacing="8.0" styleClass="tarjeta,login-tarjeta">
+            <Label styleClass="fecha-hoy" text="BIENVENIDO" />
+            <Label styleClass="titulo-pagina" text="Iniciar sesión" />
+            <Label styleClass="subtitulo" text="Ingrese con su usuario del hotel" />
+
+            <Region prefHeight="10.0" />
+
+            <Label styleClass="etiqueta-campo" text="USUARIO" />
+            <TextField fx:id="txtUsuario" promptText="Ej. admin" styleClass="campo" />
+
+            <Label styleClass="etiqueta-campo" text="CONTRASEÑA">
+                <VBox.margin><Insets top="4.0" /></VBox.margin>
+            </Label>
+            <StackPane>
+                <PasswordField fx:id="txtContrasena" promptText="Su contraseña" styleClass="campo" />
+                <TextField fx:id="txtContrasenaVisible" promptText="Su contraseña" styleClass="campo" visible="false" />
+            </StackPane>
+            <HBox alignment="CENTER_LEFT">
+                <CheckBox fx:id="chkMostrar" styleClass="texto-leyenda" text="Mostrar contraseña" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblMayusculas" styleClass="login-aviso" text="Bloq Mayús activado" visible="false" />
+            </HBox>
+
+            <Label fx:id="lblError" maxWidth="Infinity" styleClass="login-error" visible="false" managed="false" wrapText="true" />
+
+            <Button fx:id="btnIngresar" defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#Ingresar" styleClass="boton,boton-primario,login-boton" text="Iniciar sesión">
+                <VBox.margin><Insets top="10.0" /></VBox.margin>
+            </Button>
+
+            <Label maxWidth="Infinity" styleClass="tarjeta-subtitulo" text="¿Olvidó su contraseña? Pida al administrador que la restablezca desde el módulo Usuarios." wrapText="true">
+                <VBox.margin><Insets top="6.0" /></VBox.margin>
+            </Label>
+        </VBox>
+    </StackPane>
+</HBox>

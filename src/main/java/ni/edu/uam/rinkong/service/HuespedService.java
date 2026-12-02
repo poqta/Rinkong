@@ -3,6 +3,8 @@ package ni.edu.uam.rinkong.service;
 import ni.edu.uam.rinkong.dao.HuespedDAO;
 import ni.edu.uam.rinkong.model.Huesped;
 
+import ni.edu.uam.rinkong.seguridad.Sesion;
+
 import java.util.List;
 
 public class HuespedService {
@@ -38,6 +40,8 @@ public class HuespedService {
 
     // Valida el ID antes de eliminar un huésped
     public void eliminar(Long id) {
+        // Solo el Administrador puede eliminar huéspedes
+        Sesion.exigirAdministrador();
         validarId(id);
         dao.eliminar(id);
     }

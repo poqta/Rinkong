@@ -77,6 +77,12 @@ public class HuespedController {
 
         // Detecta cuando seleccionamos un huésped de la tabla
         tablaHuespedes.setItems(huespedes);
+        // Solo el Administrador puede eliminar huéspedes
+        if (!ni.edu.uam.rinkong.seguridad.Sesion.esAdministrador()) {
+            btnEliminar.setDisable(true);
+            btnEliminar.setTooltip(new Tooltip("Solo el Administrador puede eliminar huéspedes"));
+        }
+
         // Búsqueda rápida por cualquier dato del huésped
         BuscadorTabla.aplicar(tablaHuespedes, huespedes, txtBuscar, h ->
                 h.getIdHuesped() + " " + h.getNombre() + " " + h.getApellido() + " " + h.getTelefono()
