@@ -4,6 +4,9 @@ import ni.edu.uam.rinkong.dao.HabitacionDAO;
 import ni.edu.uam.rinkong.model.Habitacion;
 
 import java.math.BigDecimal;
+import ni.edu.uam.rinkong.seguridad.Auditoria;
+import ni.edu.uam.rinkong.seguridad.Sesion;
+
 import java.util.List;
 
 public class HabitacionService {
@@ -13,8 +16,11 @@ public class HabitacionService {
 
     // Valida los datos antes de guardar una nueva habitación
     public Habitacion guardar(Habitacion habitacion) {
+        Sesion.exigirAdministrador();
         validar(habitacion);
         dao.guardar(habitacion);
+        Auditoria.registrar(Auditoria.CREACION, Auditoria.HABITACION, habitacion.getIdHabitacion(),
+                "Hab. " + habitacion.getNumero() + " · " + habitacion.getTipo() + " · $" + habitacion.getPrecioNoche());
         return habitacion;
     }
 
@@ -31,16 +37,30 @@ public class HabitacionService {
 
     // Valida los datos y el ID antes de actualizar una habitación
     public Habitacion actualizar(Habitacion habitacion) {
+        Sesion.exigirAdministrador();
         validar(habitacion);
         validarId(habitacion.getIdHabitacion());
+        Habitacion antes = dao.buscarPorId(habitacion.getIdHabitacion());
         dao.actualizar(habitacion);
+
+        // Un cambio de precio se registra aparte, con el precio anterior y el nuevo
+        if (antes != null && antes.getPrecioNoche().compareTo(habitacion.getPrecioNoche()) != 0) {
+            Auditoria.registrar(Auditoria.CAMBIO_PRECIO, Auditoria.HABITACION, habitacion.getIdHabitacion(),
+                    "Hab. " + habitacion.getNumero() + ": $" + antes.getPrecioNoche() + " → $" + habitacion.getPrecioNoche());
+        }
+        Auditoria.registrar(Auditoria.ACTUALIZACION, Auditoria.HABITACION, habitacion.getIdHabitacion(),
+                "Hab. " + habitacion.getNumero() + " · " + habitacion.getTipo() + " · " + habitacion.getEstado());
         return habitacion;
     }
 
     // Valida el ID antes de eliminar una habitación
     public void eliminar(Long id) {
+        Sesion.exigirAdministrador();
         validarId(id);
+        Habitacion antes = dao.buscarPorId(id);
         dao.eliminar(id);
+        Auditoria.registrar(Auditoria.ELIMINACION, Auditoria.HABITACION, id,
+                antes == null ? "Habitación #" + id : "Hab. " + antes.getNumero() + " · " + antes.getTipo());
     }
 
     // Comprueba que los campos obligatorios tengan valores válidos

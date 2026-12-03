@@ -9,6 +9,12 @@ import java.time.LocalTime;
 @Table(name = "reserva", schema = "hotel")
 public class Reserva {
 
+    // Estados posibles de una reserva
+    public static final String CONFIRMADA = "Confirmada";
+    public static final String EN_CURSO = "En curso";
+    public static final String FINALIZADA = "Finalizada";
+    public static final String CANCELADA = "Cancelada";
+
     /** Hora habitual de check-in del hotel. */
     public static final LocalTime HORA_ENTRADA_PREDETERMINADA = LocalTime.of(14, 0);
     /** Hora habitual de check-out del hotel. */
@@ -39,6 +45,13 @@ public class Reserva {
 
     @Column(name = "hora_salida", nullable = false)
     private LocalTime horaSalida = HORA_SALIDA_PREDETERMINADA;
+
+    // Fecha y hora reales en que el huésped llegó (check-in) y se fue (check-out)
+    @Column(name = "llegada_real")
+    private LocalDateTime llegadaReal;
+
+    @Column(name = "salida_real")
+    private LocalDateTime salidaReal;
 
     @Column(name = "fecha_reserva", insertable = false, updatable = false)
     private LocalDateTime fechaReserva;
@@ -130,6 +143,27 @@ public class Reserva {
     /** Fecha y hora de salida (check-out). */
     public LocalDateTime getSalida() {
         return fechaSalida == null ? null : fechaSalida.atTime(horaSalida);
+    }
+
+    public LocalDateTime getLlegadaReal() {
+        return llegadaReal;
+    }
+
+    public void setLlegadaReal(LocalDateTime llegadaReal) {
+        this.llegadaReal = llegadaReal;
+    }
+
+    public LocalDateTime getSalidaReal() {
+        return salidaReal;
+    }
+
+    public void setSalidaReal(LocalDateTime salidaReal) {
+        this.salidaReal = salidaReal;
+    }
+
+    /** true si la reserva ocupa la habitación (confirmada o con el huésped ya alojado). */
+    public boolean esActiva() {
+        return CONFIRMADA.equals(estado) || EN_CURSO.equals(estado);
     }
 
     public LocalDateTime getFechaReserva() {

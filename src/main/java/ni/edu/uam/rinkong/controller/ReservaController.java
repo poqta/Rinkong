@@ -9,6 +9,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import ni.edu.uam.rinkong.componentes.BuscadorTabla;
 import ni.edu.uam.rinkong.componentes.ComboBuscable;
 import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.ExportadorCsv;
 import ni.edu.uam.rinkong.componentes.Insignias;
 import ni.edu.uam.rinkong.componentes.Notificacion;
 import ni.edu.uam.rinkong.componentes.SelectorHora;
@@ -72,6 +73,10 @@ public class ReservaController {
     @FXML
     private Button btnFinalizar;
     @FXML
+    private Button btnCheckIn;
+    @FXML
+    private Label lblEstadia;
+    @FXML
     private Button btnLimpiar;
     @FXML
     private Label lblMensaje;
@@ -134,7 +139,7 @@ public class ReservaController {
                 new PropertyValueFactory<>("estado"));
 
         cmbEstado.setItems(FXCollections.observableArrayList(
-                "Confirmada", "Cancelada", "Finalizada"
+                Reserva.CONFIRMADA, Reserva.EN_CURSO, Reserva.CANCELADA, Reserva.FINALIZADA
         ));
 
         cmbEstado.setValue("Confirmada");
@@ -350,7 +355,34 @@ public class ReservaController {
         }
     }
 
-    // Check-out: pasa la reserva seleccionada de Confirmada a Finalizada
+    // Check-in: el huésped llegó. La reserva pasa de Confirmada a En curso
+    @FXML
+    public void CheckIn() {
+        if (seleccionada == null) {
+            mostrarError(new IllegalArgumentException("Seleccione una reserva"));
+            return;
+        }
+        try {
+            if (!Reserva.CONFIRMADA.equals(seleccionada.getEstado())) {
+                throw new IllegalArgumentException("Solo se puede hacer check-in de reservas confirmadas");
+            }
+            if (!Dialogos.confirmar(tablaReservas,
+                    "¿Registrar la llegada de " + seleccionada.getHuesped().getNombre() + "?",
+                    describir(seleccionada) + "\n\nSe guardará la hora actual como hora real de llegada.",
+                    "Hacer check-in", false)) {
+                return;
+            }
+            Long id = seleccionada.getIdReserva();
+            servicio.checkIn(id);
+            limpiarFormulario();
+            cargarDatos();
+            mostrarMensaje("Check-in registrado: la reserva #" + id + " está en curso");
+        } catch (RuntimeException e) {
+            mostrarError(e);
+        }
+    }
+
+    // Check-out: pasa la reserva seleccionada (Confirmada o En curso) a Finalizada
     @FXML
     public void Finalizar() {
 
@@ -361,9 +393,9 @@ public class ReservaController {
         }
 
         try {
-            if (!"Confirmada".equals(seleccionada.getEstado())) {
+            if (!seleccionada.esActiva()) {
                 throw new IllegalArgumentException(
-                        "Solo se pueden finalizar reservas confirmadas");
+                        "Solo se pueden finalizar reservas confirmadas o en curso");
             }
 
             if (!Dialogos.confirmar(tablaReservas,
@@ -440,6 +472,7 @@ public class ReservaController {
         hrSalida.setHora(reserva.getHoraSalida());
 
         cmbEstado.setValue(reserva.getEstado());
+        actualizarBotones(reserva);
     }
 
     // Limpia los campos y quita la selección actual
@@ -458,6 +491,7 @@ public class ReservaController {
         hrSalida.setHora(Reserva.HORA_SALIDA_PREDETERMINADA);
 
         cmbEstado.setValue("Confirmada");
+        actualizarBotones(null);
 
         lblMensaje.setText("");
     }
@@ -482,6 +516,29 @@ public class ReservaController {
         Notificacion.exito(tablaReservas, mensaje);
     }
 
+    // Activa solo las acciones que tienen sentido para el estado de la reserva elegida
+    private void actualizarBotones(Reserva r) {
+        boolean confirmada = r != null && Reserva.CONFIRMADA.equals(r.getEstado());
+        boolean activa = r != null && r.esActiva();
+        btnCheckIn.setDisable(r != null && !confirmada);
+        btnFinalizar.setDisable(r != null && !activa);
+        btnCancelar.setDisable(r != null && !confirmada);
+        btnActualizar.setDisable(r != null && !confirmada);
+
+        if (r == null) {
+            lblEstadia.setText("");
+            return;
+        }
+        StringBuilder texto = new StringBuilder();
+        if (r.getLlegadaReal() != null) texto.append("Llegó: ").append(formatear(r.getLlegadaReal()));
+        if (r.getSalidaReal() != null) {
+            if (texto.length() > 0) texto.append("   ·   ");
+            texto.append("Salió: ").append(formatear(r.getSalidaReal()));
+        }
+        if (texto.length() == 0 && confirmada) texto.append("Pendiente de check-in");
+        lblEstadia.setText(texto.toString());
+    }
+
     // Texto corto de una reserva para los diálogos de confirmación
     private static String describir(Reserva r) {
         return r.getHuesped().getNombre() + " " + r.getHuesped().getApellido()
@@ -491,7 +548,16 @@ public class ReservaController {
 
     /** Abre el formulario con una habitación ya elegida (desde el mapa del panel de inicio). */
     public void preseleccionarHabitacion(Habitacion habitacion) {
+        preseleccionar(habitacion, null);
+    }
+
+    /** Abre el formulario con habitación y fecha de entrada ya elegidas (desde el calendario). */
+    public void preseleccionar(Habitacion habitacion, LocalDate entrada) {
         limpiarFormulario();
+        if (entrada != null) {
+            dpFechaEntrada.setValue(entrada);
+            dpFechaSalida.setValue(entrada.plusDays(1));
+        }
         buscadorHabitacion.seleccionar(buscarPorId(buscadorHabitacion, habitacion, Habitacion::getIdHabitacion));
         mostrarMensaje("Habitación " + habitacion.getNumero() + " seleccionada: elija el huésped y las fechas");
         javafx.application.Platform.runLater(() -> cmbHuesped.getEditor().requestFocus());
@@ -522,5 +588,11 @@ public class ReservaController {
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
+    }
+
+    // Exporta lo que muestra la tabla a un archivo CSV para Excel
+    @FXML
+    public void Exportar() {
+        ExportadorCsv.exportar(tablaReservas, "Reservas");
     }
 }

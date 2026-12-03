@@ -83,7 +83,10 @@
                 </VBox>
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="lblConteo" minWidth="-Infinity" styleClass="resultado" />
-                <TextField fx:id="txtBuscar" minWidth="160.0" prefWidth="230.0" promptText="Buscar por número, tipo o estado…" styleClass="buscador" />
+                <TextField fx:id="txtBuscar" minWidth="140.0" prefWidth="220.0" promptText="Buscar por número, tipo o estado…" styleClass="buscador" />
+                <Button minWidth="-Infinity" onAction="#Exportar" styleClass="boton-secundario" text="CSV">
+                    <tooltip><Tooltip text="Exportar la tabla a Excel (Ctrl+E)" /></tooltip>
+                </Button>
             </HBox>
 
             <Separator opacity="0.5" />

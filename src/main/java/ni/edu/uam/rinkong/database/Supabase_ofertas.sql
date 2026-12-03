@@ -20,12 +20,13 @@ CREATE TABLE IF NOT EXISTS public.ofertas (
     CONSTRAINT chk_ofertas_titulo    CHECK (length(trim(titulo)) >= 3)
 );
 
--- 2) Seguridad: con la clave pública (anon) solo se puede LEER y CREAR ofertas.
---    No se puede modificar ni borrar.
+-- 2) Seguridad: con la clave pública (anon) se puede LEER, CREAR y MODIFICAR ofertas
+--    (editar o activar/desactivar). No se puede BORRAR: las ofertas se desactivan.
 ALTER TABLE public.ofertas ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Rinkong puede leer ofertas"  ON public.ofertas;
 DROP POLICY IF EXISTS "Rinkong puede crear ofertas" ON public.ofertas;
+DROP POLICY IF EXISTS "Rinkong puede modificar ofertas" ON public.ofertas;
 
 CREATE POLICY "Rinkong puede leer ofertas"
     ON public.ofertas FOR SELECT
@@ -37,7 +38,13 @@ CREATE POLICY "Rinkong puede crear ofertas"
     TO anon, authenticated
     WITH CHECK (true);
 
-GRANT SELECT, INSERT ON public.ofertas TO anon, authenticated;
+CREATE POLICY "Rinkong puede modificar ofertas"
+    ON public.ofertas FOR UPDATE
+    TO anon, authenticated
+    USING (true)
+    WITH CHECK (true);
+
+GRANT SELECT, INSERT, UPDATE ON public.ofertas TO anon, authenticated;
 
 -- 3) Ofertas de ejemplo (solo se insertan si la tabla está vacía).
 --    Fechas relativas a hoy; usan habitaciones de Datos_prueba_Rinkong.sql

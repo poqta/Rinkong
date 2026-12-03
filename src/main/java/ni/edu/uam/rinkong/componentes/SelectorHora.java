@@ -6,8 +6,6 @@ import javafx.util.StringConverter;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Componente para seleccionar una HORA (JavaFX no trae uno propio).
@@ -22,8 +20,6 @@ import java.util.regex.Pattern;
 public class SelectorHora extends Spinner<LocalTime> {
 
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("HH:mm");
-    private static final Pattern PATRON =
-            Pattern.compile("^(\\d{1,2})(?:[:.h ]?(\\d{2}))?\\s*(am|pm|a\\.m\\.|p\\.m\\.)?$");
 
     public SelectorHora() {
         this(LocalTime.MIDNIGHT, 15);
@@ -93,26 +89,6 @@ public class SelectorHora extends Spinner<LocalTime> {
 
     /** Convierte texto como "8", "8:30", "0830" o "2:15 pm" en una hora; null si no es válido. */
     static LocalTime interpretar(String texto) {
-        if (texto == null) return null;
-        Matcher m = PATRON.matcher(texto.trim().toLowerCase());
-        if (!m.matches()) return null;
-
-        int horas;
-        int minutos;
-        String digitos = m.group(1);
-        if (m.group(2) == null && digitos.length() > 2) {
-            return null;
-        }
-        horas = Integer.parseInt(digitos);
-        minutos = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
-
-        String sufijo = m.group(3);
-        if (sufijo != null) {
-            if (horas < 1 || horas > 12) return null;
-            boolean pm = sufijo.startsWith("p");
-            horas = horas % 12 + (pm ? 12 : 0);
-        }
-        if (horas > 23 || minutos > 59) return null;
-        return LocalTime.of(horas, minutos);
+        return Horas.interpretar(texto);
     }
 }

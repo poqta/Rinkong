@@ -7,6 +7,11 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import ni.edu.uam.rinkong.componentes.BuscadorTabla;
 import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.ExportadorCsv;
+import ni.edu.uam.rinkong.componentes.HistorialHuesped;
+import ni.edu.uam.rinkong.componentes.ValidacionCampo;
+import ni.edu.uam.rinkong.service.ReservaService;
+import ni.edu.uam.rinkong.service.Validaciones;
 import ni.edu.uam.rinkong.componentes.Notificacion;
 import ni.edu.uam.rinkong.model.Huesped;
 import ni.edu.uam.rinkong.service.HuespedService;
@@ -50,6 +55,21 @@ public class HuespedController {
     @FXML
     private TextField txtBuscar;
     @FXML
+    private Button btnHistorial;
+    @FXML
+    private Label errNombre;
+    @FXML
+    private Label errApellido;
+    @FXML
+    private Label errTelefono;
+    @FXML
+    private Label errCorreo;
+    @FXML
+    private Label errDocumento;
+
+    // Validación de formato junto a cada campo
+    private java.util.List<ValidacionCampo> validaciones;
+    @FXML
     private Label lblConteo;
 
     // Permite utilizar los métodos de HuespedService
@@ -77,6 +97,29 @@ public class HuespedController {
 
         // Detecta cuando seleccionamos un huésped de la tabla
         tablaHuespedes.setItems(huespedes);
+        validaciones = java.util.List.of(
+                ValidacionCampo.de(txtNombre, errNombre, v -> Validaciones.nombre(v, "nombre")),
+                ValidacionCampo.de(txtApellido, errApellido, v -> Validaciones.nombre(v, "apellido")),
+                ValidacionCampo.de(txtTelefono, errTelefono, Validaciones::telefono),
+                ValidacionCampo.de(txtCorreo, errCorreo, Validaciones::correo),
+                ValidacionCampo.de(txtDocumento, errDocumento, Validaciones::documento));
+
+        // Doble clic en una fila abre el historial del huésped
+        tablaHuespedes.setRowFactory(t -> {
+            TableRow<Huesped> fila = new TableRow<>();
+            fila.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && !fila.isEmpty()) Historial();
+            });
+            return fila;
+        });
+        btnHistorial.disableProperty().bind(tablaHuespedes.getSelectionModel().selectedItemProperty().isNull());
+
+        // Solo el Administrador puede eliminar huéspedes
+        if (!ni.edu.uam.rinkong.seguridad.Sesion.esAdministrador()) {
+            btnEliminar.setDisable(true);
+            btnEliminar.setTooltip(new Tooltip("Solo el Administrador puede eliminar huéspedes"));
+        }
+
         // Búsqueda rápida por cualquier dato del huésped
         BuscadorTabla.aplicar(tablaHuespedes, huespedes, txtBuscar, h ->
                 h.getIdHuesped() + " " + h.getNombre() + " " + h.getApellido() + " " + h.getTelefono()
@@ -90,6 +133,10 @@ public class HuespedController {
     // Guarda un nuevo huésped y actualiza la tabla
     @FXML
     public void Guardar() {
+        if (!ValidacionCampo.validarTodos(validaciones)) {
+            mostrarMensaje("Revise los campos marcados en rojo");
+            return;
+        }
         try {
             Huesped huesped = leerFormulario();
             servicio.guardar(huesped);
@@ -111,6 +158,10 @@ public class HuespedController {
             return;
         }
 
+        if (!ValidacionCampo.validarTodos(validaciones)) {
+            mostrarMensaje("Revise los campos marcados en rojo");
+            return;
+        }
         try {
             Huesped huesped = leerFormulario();
             huesped.setIdHuesped(seleccionado.getIdHuesped());
@@ -202,6 +253,7 @@ public class HuespedController {
         txtTelefono.clear();
         txtCorreo.clear();
         txtDocumento.clear();
+        validaciones.forEach(ValidacionCampo::ocultar);
 
         lblMensaje.setText("");
     }
@@ -209,6 +261,24 @@ public class HuespedController {
     private void mostrarMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
         Notificacion.exito(tablaHuespedes, mensaje);
+    }
+
+    /** Abre el historial del huésped seleccionado: sus reservas y el total gastado. */
+    @FXML
+    public void Historial() {
+        Huesped h = tablaHuespedes.getSelectionModel().getSelectedItem();
+        if (h == null) return;
+        try {
+            var reservas = new ReservaService().filtrar(h.getIdHuesped(), null, null, null, null);
+            HistorialHuesped.mostrar(tablaHuespedes.getScene().getWindow(), h, reservas);
+        } catch (RuntimeException e) {
+            mostrarError(e);
+        }
+    }
+
+    @FXML
+    public void Exportar() {
+        ExportadorCsv.exportar(tablaHuespedes, "Huespedes");
     }
 
     // Muestra los errores en una alerta y en la ventana

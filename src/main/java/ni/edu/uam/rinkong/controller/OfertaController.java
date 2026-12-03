@@ -9,7 +9,10 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
 import ni.edu.uam.rinkong.componentes.ComboBuscable;
+import ni.edu.uam.rinkong.componentes.Dialogos;
+import ni.edu.uam.rinkong.componentes.Insignias;
 import ni.edu.uam.rinkong.componentes.Notificacion;
+import ni.edu.uam.rinkong.seguridad.Auditoria;
 import ni.edu.uam.rinkong.componentes.SelectorHora;
 import ni.edu.uam.rinkong.model.Habitacion;
 import ni.edu.uam.rinkong.service.HabitacionService;
@@ -70,6 +73,17 @@ public class OfertaController {
     @FXML
     private TableColumn<Oferta, String> colCreada;
     @FXML
+    private TableColumn<Oferta, String> colEstado;
+    @FXML
+    private Button btnModificar;
+    @FXML
+    private Button btnActivar;
+    @FXML
+    private Label lblModo;
+
+    // Oferta elegida en la tabla para editarla
+    private Oferta seleccionada;
+    @FXML
     private Button btnRecargar;
     @FXML
     private Label lblMensaje;
@@ -117,7 +131,10 @@ public class OfertaController {
         colHasta.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().vigenteHasta().format(FECHA)));
         colCreada.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().creadaEn() == null ? "" : d.getValue().creadaEn().format(FECHA_HORA)));
+        colEstado.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().activa() ? "Activa" : "Inactiva"));
+        Insignias.aplicar(colEstado);
         tablaOfertas.setItems(ofertas);
+        tablaOfertas.getSelectionModel().selectedItemProperty().addListener((obs, a, oferta) -> seleccionar(oferta));
 
         // ComboBox de habitación en el que se puede escribir para buscar
         buscadorHabitacion = ComboBuscable.aplicar(cmbHabitacion,
@@ -131,6 +148,7 @@ public class OfertaController {
         dpHasta.setValue(LocalDate.now().plusDays(7));
 
         configurarFiltros();
+        actualizarBotones();
 
         // Habitaciones: vienen de PostgreSQL
         try {
@@ -149,11 +167,14 @@ public class OfertaController {
         // Ofertas: vienen de Supabase
         try {
             ofertaService = new OfertaService();
+            actualizarBotones();
             Recargar();
         } catch (RuntimeException e) {
             btnGuardar.setDisable(true);
             btnRecargar.setDisable(true);
             btnAplicarFiltros.setDisable(true);
+            btnModificar.setDisable(true);
+            btnActivar.setDisable(true);
             mostrarError(e.getMessage());
         }
     }
@@ -275,6 +296,7 @@ public class OfertaController {
             btnGuardar.setDisable(false);
             Limpiar();
             lblMensaje.setText("Oferta \"" + tarea.getValue().titulo() + "\" guardada en Supabase");
+            Auditoria.registrar(Auditoria.CREACION, Auditoria.OFERTA, tarea.getValue().id(), describir(tarea.getValue()));
             Notificacion.exito(tablaOfertas, "Oferta \"" + tarea.getValue().titulo() + "\" guardada en Supabase");
             Recargar();
         });
@@ -286,9 +308,112 @@ public class OfertaController {
         ejecutar(tarea);
     }
 
+    /** PATCH a Supabase: guarda los cambios de la oferta seleccionada. */
+    @FXML
+    public void Modificar() {
+        if (seleccionada == null) {
+            mostrarError("Seleccione en la tabla la oferta que desea modificar");
+            return;
+        }
+        Oferta cambios;
+        try {
+            Oferta leida = leerFormulario();
+            cambios = new Oferta(seleccionada.id(), leida.habitacionNumero(), leida.titulo(), leida.descuento(),
+                    leida.vigenteDesde(), leida.vigenteHasta(), seleccionada.activa(), seleccionada.creadaEn());
+        } catch (RuntimeException e) {
+            mostrarError(e.getMessage());
+            return;
+        }
+        ejecutarCambio(() -> ofertaService.actualizar(cambios), Auditoria.ACTUALIZACION, "Oferta modificada");
+    }
+
+    /** PATCH a Supabase: activa o desactiva la oferta seleccionada. */
+    @FXML
+    public void CambiarActiva() {
+        if (seleccionada == null) {
+            mostrarError("Seleccione una oferta en la tabla");
+            return;
+        }
+        boolean activar = !seleccionada.activa();
+        if (!activar && !Dialogos.confirmar(tablaOfertas, "¿Desactivar la oferta \"" + seleccionada.titulo() + "\"?",
+                "Dejará de aplicarse a la cuenta de los huéspedes. Puede volver a activarla cuando quiera.",
+                "Desactivar", true)) {
+            return;
+        }
+        Long id = seleccionada.id();
+        ejecutarCambio(() -> ofertaService.cambiarActiva(id, activar),
+                activar ? Auditoria.ACTUALIZACION : Auditoria.DESACTIVACION,
+                activar ? "Oferta activada" : "Oferta desactivada");
+    }
+
+    // Envía el cambio a Supabase en segundo plano y recarga la tabla
+    private void ejecutarCambio(java.util.function.Supplier<Oferta> cambio, String accion, String mensaje) {
+        Task<Oferta> tarea = new Task<>() {
+            @Override
+            protected Oferta call() {
+                return cambio.get();
+            }
+        };
+        tarea.setOnRunning(e -> {
+            btnModificar.setDisable(true);
+            btnActivar.setDisable(true);
+            lblMensaje.setText("Enviando cambios a Supabase...");
+        });
+        tarea.setOnSucceeded(e -> {
+            Oferta o = tarea.getValue();
+            Auditoria.registrar(accion, Auditoria.OFERTA, o.id(), describir(o) + (o.activa() ? "" : " · inactiva"));
+            Limpiar();
+            lblMensaje.setText(mensaje + ": \"" + o.titulo() + "\"");
+            Notificacion.exito(tablaOfertas, mensaje + ": \"" + o.titulo() + "\"");
+            Recargar();
+        });
+        tarea.setOnFailed(e -> {
+            actualizarBotones();
+            mostrarError(mensaje(tarea.getException()));
+        });
+        ejecutar(tarea);
+    }
+
+    // Coloca en el formulario la oferta elegida en la tabla
+    private void seleccionar(Oferta oferta) {
+        seleccionada = oferta;
+        actualizarBotones();
+        if (oferta == null) return;
+        Habitacion habitacion = buscadorHabitacion.getDatos().stream()
+                .filter(h -> h.getNumero().equals(oferta.habitacionNumero()))
+                .findFirst().orElse(null);
+        buscadorHabitacion.seleccionar(habitacion);
+        txtTitulo.setText(oferta.titulo());
+        txtDescuento.setText(String.valueOf(oferta.descuento()));
+        dpDesde.setValue(oferta.vigenteDesde());
+        dpHasta.setValue(oferta.vigenteHasta());
+        lblModo.setText("Editando: " + oferta.titulo());
+    }
+
+    // Habilita "Guardar oferta" para crear y "Guardar cambios / Desactivar" para editar
+    private void actualizarBotones() {
+        boolean editando = seleccionada != null;
+        boolean conServicio = ofertaService != null;
+        btnGuardar.setDisable(!conServicio || editando);
+        btnModificar.setDisable(!conServicio || !editando);
+        btnActivar.setDisable(!conServicio || !editando);
+        boolean activa = !editando || seleccionada.activa();
+        btnActivar.setText(activa ? "Desactivar" : "Activar");
+        btnActivar.getStyleClass().removeAll("boton-peligro", "boton-exito");
+        btnActivar.getStyleClass().add(activa ? "boton-peligro" : "boton-exito");
+    }
+
+    private static String describir(Oferta o) {
+        return "\"" + o.titulo() + "\" · Hab. " + o.habitacionNumero() + " · -" + o.descuento() + "% · "
+                + o.vigenteDesde().format(FECHA) + " → " + o.vigenteHasta().format(FECHA);
+    }
+
     // Limpia los campos y restablece las fechas del formulario
     @FXML
     public void Limpiar() {
+        tablaOfertas.getSelectionModel().clearSelection();
+        seleccionada = null;
+        lblModo.setText("Se enviará a Supabase al guardar");
         buscadorHabitacion.limpiar();
         txtTitulo.clear();
         txtDescuento.clear();

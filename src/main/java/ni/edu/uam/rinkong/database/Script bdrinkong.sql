@@ -33,13 +33,41 @@ CREATE TABLE IF NOT EXISTS hotel.reserva (
     fecha_salida DATE NOT NULL,
     hora_entrada TIME NOT NULL DEFAULT '14:00',   -- check-in
     hora_salida TIME NOT NULL DEFAULT '12:00',    -- check-out
+    llegada_real TIMESTAMP,                       -- hora real del check-in
+    salida_real TIMESTAMP,                        -- hora real del check-out
     fecha_reserva TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(30) NOT NULL DEFAULT 'Confirmada',
     CONSTRAINT fk_reserva_habitacion FOREIGN KEY (id_habitacion) REFERENCES hotel.habitacion(id_habitacion),
     CONSTRAINT fk_reserva_huesped FOREIGN KEY (id_huesped) REFERENCES hotel.huesped(id_huesped),
     CONSTRAINT chk_fechas_reserva CHECK (fecha_salida > fecha_entrada),
-    CONSTRAINT chk_estado_reserva CHECK (estado IN ('Confirmada', 'Cancelada', 'Finalizada'))
+    CONSTRAINT chk_estado_reserva CHECK (estado IN ('Confirmada', 'En curso', 'Cancelada', 'Finalizada'))
 );
+
+-- Tabla usuario (personal del hotel que inicia sesión)
+-- La contraseña se guarda cifrada con PBKDF2 (nunca en texto plano).
+CREATE TABLE IF NOT EXISTS hotel.usuario (
+    id_usuario BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario VARCHAR(30) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    contrasena_hash VARCHAR(200) NOT NULL,
+    rol VARCHAR(20) NOT NULL DEFAULT 'Recepcionista',
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    ultimo_acceso TIMESTAMP,
+    CONSTRAINT chk_rol_usuario CHECK (rol IN ('Administrador', 'Recepcionista'))
+);
+
+-- Bitácora de auditoría: quién hizo qué y cuándo
+CREATE TABLE IF NOT EXISTS hotel.bitacora (
+    id_bitacora BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usuario VARCHAR(30) NOT NULL,
+    accion VARCHAR(40) NOT NULL,
+    entidad VARCHAR(30) NOT NULL,
+    id_entidad BIGINT,
+    detalle VARCHAR(500)
+);
+
+CREATE INDEX IF NOT EXISTS idx_bitacora_fecha ON hotel.bitacora (fecha DESC);
 
 -- Insercion de habitaciones
 INSERT INTO hotel.habitacion (numero, tipo, precio_noche, estado) VALUES
@@ -166,12 +194,22 @@ FROM (VALUES
 JOIN hotel.habitacion h ON h.numero = v.numero
 JOIN hotel.huesped g ON g.documento = v.documento;
 
+
+-- Usuarios de prueba (cambie las contraseñas desde el módulo Usuarios):
+--   admin      / admin123      -> Administrador
+--   recepcion  / recepcion123  -> Recepcionista
+INSERT INTO hotel.usuario (usuario, nombre, contrasena_hash, rol) VALUES
+  ('admin', 'Administrador General', 'pbkdf2$120000$MthxqYJmZgtRMeLHEx/cEw==$Anx2qcs9+dEkU4XXoZoZoRbStR2rx+xaIfmet/wHO3U=', 'Administrador'),
+  ('recepcion', 'Recepción · Turno día', 'pbkdf2$120000$6rZicjVmD7uhr4KLLcPr/g==$CJ6+OtSTR5w6XdeTGmOqsFC3zQjZyLAWhLiHwAh/15c=', 'Recepcionista')
+ON CONFLICT (usuario) DO NOTHING;
+
 COMMIT;
 
 --VERIFICACIÓN
 SELECT 'Habitaciones' AS tabla, count(*) AS registros FROM hotel.habitacion
 UNION ALL SELECT 'Huéspedes', count(*) FROM hotel.huesped
 UNION ALL SELECT 'Reservas', count(*) FROM hotel.reserva
+UNION ALL SELECT 'Usuarios', count(*) FROM hotel.usuario
 UNION ALL SELECT 'Reservas confirmadas', count(*) FROM hotel.reserva WHERE estado = 'Confirmada'
 UNION ALL SELECT 'Ocupadas hoy', count(DISTINCT id_habitacion) FROM hotel.reserva
           WHERE estado = 'Confirmada' AND fecha_entrada <= CURRENT_DATE AND fecha_salida > CURRENT_DATE;
