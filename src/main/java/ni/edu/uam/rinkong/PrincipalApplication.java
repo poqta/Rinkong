@@ -58,7 +58,7 @@ public class PrincipalApplication extends Application {
             stage.setTitle("Rinkong - Iniciar sesión");
             stage.setScene(escena);
             stage.sizeToScene();
-            stage.setResizable(false);
+            stage.setResizable(true);
             stage.centerOnScreen();
             stage.show();
             Animaciones.aparecer(escena.getRoot());
