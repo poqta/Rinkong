@@ -88,13 +88,16 @@
                         <tooltip><Tooltip text="El huésped se fue: la reserva pasa a Finalizada" /></tooltip>
                     </Button>
                 </HBox>
+                <Button fx:id="btnCuenta" maxWidth="Infinity" onAction="#Cuenta" styleClass="boton-secundario" style="-fx-pref-height: 36px;" text="Cuenta del huésped · cobrar">
+                    <tooltip><Tooltip text="Consumos, impuestos y pagos en US$ o C$" /></tooltip>
+                </Button>
                 <Label fx:id="lblEstadia" maxWidth="Infinity" styleClass="tarjeta-subtitulo" wrapText="true" />
 
                 <!-- Cuenta del huésped: precio + oferta de Supabase (servicio web) -->
                 <Label styleClass="etiqueta-campo" text="CUENTA DEL HUÉSPED">
                     <VBox.margin><Insets top="6.0" /></VBox.margin>
                 </Label>
-                <Label fx:id="lblCuenta" alignment="TOP_LEFT" maxWidth="Infinity" minHeight="98.0" styleClass="cuenta" text="Seleccione habitación y fechas" wrapText="true" />
+                <Label fx:id="lblCuenta" alignment="TOP_LEFT" maxWidth="Infinity" minHeight="110.0" styleClass="cuenta" text="Seleccione habitación y fechas" wrapText="true" />
             </VBox>
         </ScrollPane>
 

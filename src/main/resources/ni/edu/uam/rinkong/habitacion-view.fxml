@@ -54,8 +54,9 @@
             <Label styleClass="etiqueta-campo" text="TIPO" />
             <TextField fx:id="txtTipo" promptText="Ej. Doble" styleClass="campo" />
 
-            <Label styleClass="etiqueta-campo" text="PRECIO POR NOCHE" />
+            <Label styleClass="etiqueta-campo" text="PRECIO POR NOCHE (US$, SIN IMPUESTOS)" />
             <TextField fx:id="txtPrecio" promptText="Ej. 85.00" styleClass="campo" />
+            <Label fx:id="lblPrecioNio" styleClass="tarjeta-subtitulo" />
 
             <Label styleClass="etiqueta-campo" text="ESTADO" />
             <ComboBox fx:id="cbEstado" maxWidth="Infinity" promptText="Escriba o seleccione un estado" styleClass="campo" />
@@ -102,8 +103,10 @@
                     <TableColumn fx:id="colId" prefWidth="60.0" style="-fx-alignment: CENTER;" text="ID" />
                     <TableColumn fx:id="colNumero" prefWidth="100.0" style="-fx-alignment: CENTER;" text="Número" />
                     <TableColumn fx:id="colTipo" prefWidth="140.0" style="-fx-alignment: CENTER_LEFT;" text="Tipo" />
-                    <TableColumn fx:id="colPrecio" prefWidth="120.0" style="-fx-alignment: CENTER_RIGHT;" text="Precio / noche" />
-                    <TableColumn fx:id="colEstado" prefWidth="130.0" style="-fx-alignment: CENTER;" text="Estado" />
+                    <TableColumn fx:id="colPrecio" prefWidth="110.0" style="-fx-alignment: CENTER_RIGHT;" text="Precio US$" />
+                    <TableColumn fx:id="colPrecioNio" prefWidth="110.0" style="-fx-alignment: CENTER_RIGHT;" text="Precio C$" />
+                    <TableColumn fx:id="colEstado" prefWidth="120.0" style="-fx-alignment: CENTER;" text="Estado" />
+                    <TableColumn fx:id="colLimpieza" prefWidth="110.0" style="-fx-alignment: CENTER;" text="Limpieza" />
                 </columns>
             </TableView>
         </VBox>

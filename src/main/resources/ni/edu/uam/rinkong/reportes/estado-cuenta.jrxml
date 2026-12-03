@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Estado de cuenta del huésped: hospedaje, consumos, impuestos, pagos y saldo (US$ y C$).
+     Se llena desde Java (ReporteCuentaService) con una lista de FilaCuenta y textos ya formateados. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="estado-cuenta" pageWidth="595" pageHeight="842" columnWidth="523"
+              leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="30" whenNoDataType="AllSectionsNoDetail">
+
+    <style name="Base" isDefault="true" fontName="SansSerif" fontSize="9" forecolor="#1F2933"/>
+    <style name="Fila" mode="Transparent">
+        <conditionalStyle>
+            <conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+            <style mode="Opaque" backcolor="#F7F5F0"/>
+        </conditionalStyle>
+    </style>
+
+    <parameter name="HOTEL_NOMBRE" class="java.lang.String"/>
+    <parameter name="HOTEL_DATOS" class="java.lang.String"/>
+    <parameter name="GENERADO" class="java.lang.String"/>
+    <parameter name="NUMERO" class="java.lang.String"/>
+    <parameter name="CLIENTE" class="java.lang.String"/>
+    <parameter name="DOCUMENTO" class="java.lang.String"/>
+    <parameter name="HABITACION" class="java.lang.String"/>
+    <parameter name="ESTADIA" class="java.lang.String"/>
+    <parameter name="ESTADO" class="java.lang.String"/>
+    <parameter name="SUBTOTAL" class="java.lang.String"/>
+    <parameter name="IVA_TEXTO" class="java.lang.String"/>
+    <parameter name="IVA" class="java.lang.String"/>
+    <parameter name="INTUR_TEXTO" class="java.lang.String"/>
+    <parameter name="INTUR" class="java.lang.String"/>
+    <parameter name="TOTAL" class="java.lang.String"/>
+    <parameter name="TOTAL_NIO" class="java.lang.String"/>
+    <parameter name="PAGADO" class="java.lang.String"/>
+    <parameter name="SALDO" class="java.lang.String"/>
+    <parameter name="SALDO_NIO" class="java.lang.String"/>
+    <parameter name="TIPO_CAMBIO" class="java.lang.String"/>
+    <parameter name="PAGOS" class="java.lang.String"/>
+
+    <field name="fecha" class="java.lang.String"/>
+    <field name="concepto" class="java.lang.String"/>
+    <field name="cantidad" class="java.lang.Integer"/>
+    <field name="precio" class="java.math.BigDecimal"/>
+    <field name="importe" class="java.math.BigDecimal"/>
+
+    <title>
+        <band height="178">
+            <textField>
+                <reportElement x="0" y="0" width="330" height="26" forecolor="#14283B"/>
+                <textElement><font fontName="Serif" size="20" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{HOTEL_NOMBRE}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="0" y="28" width="330" height="26" forecolor="#6B7280"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{HOTEL_DATOS}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="330" y="0" width="193" height="20" forecolor="#C59D5F"/>
+                <textElement textAlignment="Right"><font size="13" isBold="true"/></textElement>
+                <text><![CDATA[ESTADO DE CUENTA]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="330" y="22" width="193" height="14" forecolor="#14283B"/>
+                <textElement textAlignment="Right"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{NUMERO}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="330" y="38" width="193" height="12" forecolor="#6B7280"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Emitido: " + $P{GENERADO}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="62" width="523" height="1" forecolor="#C59D5F"/>
+                <graphicElement><pen lineWidth="1.5"/></graphicElement>
+            </line>
+
+            <rectangle radius="6">
+                <reportElement mode="Opaque" x="0" y="74" width="523" height="92" forecolor="#E7E2D8" backcolor="#FAF9F6"/>
+            </rectangle>
+            <staticText>
+                <reportElement x="12" y="82" width="120" height="12" forecolor="#6B7280"/>
+                <textElement><font size="7" isBold="true"/></textElement>
+                <text><![CDATA[HUÉSPED]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="12" y="94" width="250" height="16" forecolor="#14283B"/>
+                <textElement><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{CLIENTE}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="12" y="111" width="250" height="12"/>
+                <textFieldExpression><![CDATA["Documento: " + $P{DOCUMENTO}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="12" y="130" width="120" height="12" forecolor="#6B7280"/>
+                <textElement><font size="7" isBold="true"/></textElement>
+                <text><![CDATA[ESTADO DE LA RESERVA]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="12" y="142" width="250" height="14"/>
+                <textElement><font isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{ESTADO}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="280" y="82" width="120" height="12" forecolor="#6B7280"/>
+                <textElement><font size="7" isBold="true"/></textElement>
+                <text><![CDATA[HABITACIÓN]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="280" y="94" width="232" height="16" forecolor="#14283B"/>
+                <textElement><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{HABITACION}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="280" y="114" width="120" height="12" forecolor="#6B7280"/>
+                <textElement><font size="7" isBold="true"/></textElement>
+                <text><![CDATA[ESTADÍA]]></text>
+            </staticText>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="280" y="126" width="232" height="30"/>
+                <textFieldExpression><![CDATA[$P{ESTADIA}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="24">
+            <staticText>
+                <reportElement mode="Opaque" x="0" y="0" width="70" height="22" forecolor="#FFFFFF" backcolor="#14283B"/>
+                <box leftPadding="6"/>
+                <textElement verticalAlignment="Middle"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[FECHA]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="70" y="0" width="243" height="22" forecolor="#FFFFFF" backcolor="#14283B"/>
+                <box leftPadding="6"/>
+                <textElement verticalAlignment="Middle"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[CONCEPTO]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="313" y="0" width="50" height="22" forecolor="#FFFFFF" backcolor="#14283B"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[CANT.]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="363" y="0" width="80" height="22" forecolor="#FFFFFF" backcolor="#14283B"/>
+                <box rightPadding="6"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[PRECIO US$]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="443" y="0" width="80" height="22" forecolor="#FFFFFF" backcolor="#14283B"/>
+                <box rightPadding="6"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[IMPORTE US$]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField>
+                <reportElement style="Fila" x="0" y="0" width="70" height="20"/>
+                <box leftPadding="6"><bottomPen lineWidth="0.5" lineColor="#E7E2D8"/></box>
+                <textElement verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement style="Fila" x="70" y="0" width="243" height="20"/>
+                <box leftPadding="6"><bottomPen lineWidth="0.5" lineColor="#E7E2D8"/></box>
+                <textElement verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{concepto}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement style="Fila" x="313" y="0" width="50" height="20"/>
+                <box><bottomPen lineWidth="0.5" lineColor="#E7E2D8"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00">
+                <reportElement style="Fila" x="363" y="0" width="80" height="20"/>
+                <box rightPadding="6"><bottomPen lineWidth="0.5" lineColor="#E7E2D8"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{precio}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00">
+                <reportElement style="Fila" x="443" y="0" width="80" height="20"/>
+                <box rightPadding="6"><bottomPen lineWidth="0.5" lineColor="#E7E2D8"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$F{importe}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="18">
+            <textField>
+                <reportElement x="0" y="4" width="380" height="12" forecolor="#9CA3AF"/>
+                <textElement><font size="7"/></textElement>
+                <textFieldExpression><![CDATA[$P{HOTEL_NOMBRE} + " · Documento informativo, no es factura fiscal · Generado con Rinkong"]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="380" y="4" width="143" height="12" forecolor="#9CA3AF"/>
+                <textElement textAlignment="Right"><font size="7"/></textElement>
+                <textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="232">
+            <!-- Pagos registrados -->
+            <staticText>
+                <reportElement x="0" y="14" width="250" height="14" forecolor="#14283B"/>
+                <textElement><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[Pagos registrados]]></text>
+            </staticText>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="0" y="30" width="270" height="120"/>
+                <textElement><font size="8"/><paragraph lineSpacing="1_1_2"/></textElement>
+                <textFieldExpression><![CDATA[$P{PAGOS}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="160" width="270" height="12" forecolor="#6B7280"/>
+                <textElement><font size="7"/></textElement>
+                <textFieldExpression><![CDATA[$P{TIPO_CAMBIO}]]></textFieldExpression>
+            </textField>
+
+            <!-- Totales -->
+            <staticText><reportElement x="290" y="14" width="140" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><text><![CDATA[Subtotal]]></text></staticText>
+            <textField><reportElement x="430" y="14" width="93" height="16"/><box rightPadding="6"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$P{SUBTOTAL}]]></textFieldExpression></textField>
+            <textField><reportElement x="290" y="30" width="140" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$P{IVA_TEXTO}]]></textFieldExpression></textField>
+            <textField><reportElement x="430" y="30" width="93" height="16"/><box rightPadding="6"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$P{IVA}]]></textFieldExpression></textField>
+            <textField><reportElement x="290" y="46" width="140" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$P{INTUR_TEXTO}]]></textFieldExpression></textField>
+            <textField><reportElement x="430" y="46" width="93" height="16"/><box rightPadding="6"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$P{INTUR}]]></textFieldExpression></textField>
+
+            <rectangle radius="4">
+                <reportElement mode="Opaque" x="290" y="66" width="233" height="40" forecolor="#14283B" backcolor="#14283B"/>
+            </rectangle>
+            <staticText><reportElement x="296" y="70" width="80" height="16" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[TOTAL]]></text></staticText>
+            <textField><reportElement x="376" y="70" width="141" height="16" forecolor="#FFFFFF"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{TOTAL}]]></textFieldExpression></textField>
+            <textField><reportElement x="376" y="86" width="141" height="14" forecolor="#E9CF9E"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$P{TOTAL_NIO}]]></textFieldExpression></textField>
+
+            <staticText><reportElement x="290" y="112" width="140" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><text><![CDATA[Pagado]]></text></staticText>
+            <textField><reportElement x="430" y="112" width="93" height="16"/><box rightPadding="6"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$P{PAGADO}]]></textFieldExpression></textField>
+            <staticText><reportElement x="290" y="130" width="140" height="18" forecolor="#14283B"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement><text><![CDATA[Saldo pendiente]]></text></staticText>
+            <textField><reportElement x="430" y="130" width="93" height="18" forecolor="#14283B"/><box rightPadding="6"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{SALDO}]]></textFieldExpression></textField>
+            <textField><reportElement x="290" y="148" width="233" height="14" forecolor="#6B7280"/><box rightPadding="6"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$P{SALDO_NIO}]]></textFieldExpression></textField>
+
+            <line><reportElement x="40" y="206" width="180" height="1" forecolor="#9CA3AF"/></line>
+            <staticText><reportElement x="40" y="209" width="180" height="12" forecolor="#6B7280"/><textElement textAlignment="Center"><font size="7"/></textElement><text><![CDATA[Firma del huésped]]></text></staticText>
+            <line><reportElement x="310" y="206" width="180" height="1" forecolor="#9CA3AF"/></line>
+            <staticText><reportElement x="310" y="209" width="180" height="12" forecolor="#6B7280"/><textElement textAlignment="Center"><font size="7"/></textElement><text><![CDATA[Recepción]]></text></staticText>
+        </band>
+    </summary>
+</jasperReport>

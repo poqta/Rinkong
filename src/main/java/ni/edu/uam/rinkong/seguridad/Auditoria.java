@@ -27,10 +27,15 @@ public final class Auditoria {
     public static final String CAMBIO_PRECIO = "Cambio de precio";
     public static final String CAMBIO_CONTRASENA = "Cambio de contraseña";
     public static final String DESACTIVACION = "Desactivación";
+    public static final String CARGO = "Cargo";
+    public static final String PAGO = "Pago";
+    public static final String ANULACION = "Anulación";
+    public static final String LIMPIEZA = "Limpieza";
+    public static final String CONFIGURACION = "Configuración";
 
     public static final List<String> ACCIONES = List.of(INICIO_SESION, INTENTO_FALLIDO, CIERRE_SESION,
             SESION_EXPIRADA, CREACION, ACTUALIZACION, ELIMINACION, CANCELACION, CHECK_IN, CHECK_OUT,
-            CAMBIO_PRECIO, CAMBIO_CONTRASENA, DESACTIVACION);
+            CAMBIO_PRECIO, CAMBIO_CONTRASENA, DESACTIVACION, CARGO, PAGO, ANULACION, LIMPIEZA, CONFIGURACION);
 
     // Entidades
     public static final String RESERVA = "Reserva";
@@ -39,8 +44,10 @@ public final class Auditoria {
     public static final String USUARIO = "Usuario";
     public static final String OFERTA = "Oferta";
     public static final String SESION = "Sesión";
+    public static final String CUENTA = "Cuenta";
+    public static final String HOTEL = "Hotel";
 
-    public static final List<String> ENTIDADES = List.of(RESERVA, HUESPED, HABITACION, USUARIO, OFERTA, SESION);
+    public static final List<String> ENTIDADES = List.of(RESERVA, HUESPED, HABITACION, USUARIO, OFERTA, SESION, CUENTA, HOTEL);
 
     private static final BitacoraDAO DAO = new BitacoraDAO();
 

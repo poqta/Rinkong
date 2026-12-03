@@ -41,6 +41,10 @@ public class HabitacionService {
         validar(habitacion);
         validarId(habitacion.getIdHabitacion());
         Habitacion antes = dao.buscarPorId(habitacion.getIdHabitacion());
+        // El formulario no edita la limpieza: se conserva la que tenía
+        if (antes != null) {
+            habitacion.setEstadoLimpieza(antes.getEstadoLimpieza());
+        }
         dao.actualizar(habitacion);
 
         // Un cambio de precio se registra aparte, con el precio anterior y el nuevo
@@ -61,6 +65,18 @@ public class HabitacionService {
         dao.eliminar(id);
         Auditoria.registrar(Auditoria.ELIMINACION, Auditoria.HABITACION, id,
                 antes == null ? "Habitación #" + id : "Hab. " + antes.getNumero() + " · " + antes.getTipo());
+    }
+
+    /** Cambia el estado de limpieza (lo puede hacer cualquier usuario del hotel). */
+    public void cambiarLimpieza(Habitacion habitacion, String estado) {
+        if (!List.of(Habitacion.LIMPIA, Habitacion.SUCIA, Habitacion.EN_LIMPIEZA).contains(estado)) {
+            throw new IllegalArgumentException("Estado de limpieza no válido");
+        }
+        String anterior = habitacion.getEstadoLimpieza();
+        dao.cambiarLimpieza(habitacion.getIdHabitacion(), estado);
+        habitacion.setEstadoLimpieza(estado);
+        Auditoria.registrar(Auditoria.LIMPIEZA, Auditoria.HABITACION, habitacion.getIdHabitacion(),
+                "Hab. " + habitacion.getNumero() + ": " + anterior + " → " + estado);
     }
 
     // Comprueba que los campos obligatorios tengan valores válidos

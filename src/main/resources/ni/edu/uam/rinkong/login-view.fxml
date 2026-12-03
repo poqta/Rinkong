@@ -24,7 +24,7 @@
         </ImageView>
 
         <Label styleClass="login-etiqueta" text="HOTEL · SISTEMA DE RESERVAS" />
-        <Label styleClass="login-marca-titulo" text="Rinkong" />
+        <Label fx:id="lblHotel" styleClass="login-marca-titulo" text="Rinkong" wrapText="true" />
         <Label styleClass="login-marca-texto" text="Gestione reservas, huéspedes y habitaciones desde un solo lugar." wrapText="true" />
 
         <Region prefHeight="18.0" />

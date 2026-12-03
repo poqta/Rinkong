@@ -116,4 +116,24 @@ public class HabitacionDAO {
             em.close();
         }
     }
+
+    /** Cambia solo el estado de limpieza de una habitación. */
+    public void cambiarLimpieza(Long id, String estado) {
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            Habitacion h = em.find(Habitacion.class, id);
+            if (h == null) {
+                throw new IllegalArgumentException("La habitación no existe");
+            }
+            h.setEstadoLimpieza(estado);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) tx.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
 }

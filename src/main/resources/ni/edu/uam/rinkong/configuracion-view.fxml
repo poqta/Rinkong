@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import ni.edu.uam.rinkong.componentes.SelectorHora?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.ConfiguracionController">
+    <VBox spacing="18.0" styleClass="modulo">
+        <padding>
+            <Insets bottom="24.0" left="30.0" right="30.0" top="22.0" />
+        </padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <VBox spacing="4.0">
+                <Label styleClass="miga" text="INICIO  ›  CONFIGURACIÓN" />
+                <Label styleClass="titulo-pagina" text="Configuración del hotel" />
+                <Label styleClass="subtitulo" text="Datos del establecimiento, moneda, impuestos y horarios. Se aplican en todo el sistema." />
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button mnemonicParsing="false" onAction="#Restablecer" styleClass="boton-secundario" text="Descartar cambios" />
+            <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#Guardar" prefWidth="170.0" styleClass="boton,boton-primario" text="Guardar configuración" />
+        </HBox>
+
+        <GridPane hgap="18.0" vgap="18.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+            </columnConstraints>
+
+            <!-- Datos del hotel -->
+            <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="seccion-titulo" text="Datos del hotel" />
+                <Label styleClass="tarjeta-subtitulo" text="Aparecen en el menú, la pantalla de inicio de sesión y los documentos PDF" />
+                <Separator opacity="0.5" />
+                <Label styleClass="etiqueta-campo" text="NOMBRE DEL HOTEL" />
+                <TextField fx:id="txtNombre" promptText="Ej. Hotel Rinkong" styleClass="campo" />
+                <Label styleClass="etiqueta-campo" text="RUC" />
+                <TextField fx:id="txtRuc" promptText="Ej. J0310000000000" styleClass="campo" />
+                <HBox spacing="12.0">
+                    <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                        <Label styleClass="etiqueta-campo" text="TELÉFONO" />
+                        <TextField fx:id="txtTelefono" promptText="Ej. 2222-0000" styleClass="campo" />
+                    </VBox>
+                    <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                        <Label styleClass="etiqueta-campo" text="CORREO" />
+                        <TextField fx:id="txtCorreo" promptText="reservas@hotel.com" styleClass="campo" />
+                    </VBox>
+                </HBox>
+                <Label styleClass="etiqueta-campo" text="DIRECCIÓN" />
+                <TextField fx:id="txtDireccion" promptText="Ej. Managua, Nicaragua" styleClass="campo" />
+            </VBox>
+
+            <!-- Moneda -->
+            <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="seccion-titulo" text="Moneda y tipo de cambio" />
+                <Label styleClass="tarjeta-subtitulo" text="Los precios se registran en dólares (US$) y se muestran también en córdobas (C$)" />
+                <Separator opacity="0.5" />
+                <Label styleClass="etiqueta-campo" text="TIPO DE CAMBIO (C$ POR CADA US$ 1)" />
+                <HBox spacing="10.0">
+                    <TextField fx:id="txtTipoCambio" promptText="Ej. 36.6243" styleClass="campo" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="btnConsultar" minWidth="-Infinity" mnemonicParsing="false" onAction="#ConsultarTipoCambio" styleClass="boton-secundario" style="-fx-pref-height: 36px;" text="Consultar en línea">
+                        <tooltip><Tooltip text="Trae el tipo de cambio de hoy desde internet (open.er-api.com). Revíselo antes de guardar." /></tooltip>
+                    </Button>
+                </HBox>
+                <Label fx:id="lblTipoCambioInfo" styleClass="tarjeta-subtitulo" wrapText="true" />
+                <CheckBox fx:id="chkCordobas" styleClass="texto-leyenda" text="Mostrar los montos también en córdobas" />
+
+                <VBox spacing="6.0" styleClass="cuenta">
+                    <VBox.margin><Insets top="6.0" /></VBox.margin>
+                    <Label styleClass="etiqueta-campo" text="CONVERTIDOR" />
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <TextField fx:id="txtConvertirUsd" prefWidth="130.0" promptText="US$" styleClass="campo" />
+                        <Label styleClass="texto-leyenda" text="⇄" />
+                        <TextField fx:id="txtConvertirNio" prefWidth="150.0" promptText="C$" styleClass="campo" />
+                    </HBox>
+                    <Label styleClass="tarjeta-subtitulo" text="Escriba en cualquiera de los dos campos" />
+                </VBox>
+            </VBox>
+
+            <!-- Impuestos -->
+            <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="seccion-titulo" text="Impuestos" />
+                <Label styleClass="tarjeta-subtitulo" text="Se suman a la cuenta del huésped. Los precios de las habitaciones no los incluyen." wrapText="true" />
+                <Separator opacity="0.5" />
+                <HBox spacing="12.0">
+                    <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                        <Label styleClass="etiqueta-campo" text="IVA (%)" />
+                        <TextField fx:id="txtIva" promptText="15" styleClass="campo" />
+                        <Label styleClass="tarjeta-subtitulo" text="Sobre hospedaje y consumos" />
+                    </VBox>
+                    <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                        <Label styleClass="etiqueta-campo" text="IMPUESTO DE TURISMO - INTUR (%)" />
+                        <TextField fx:id="txtIntur" promptText="2" styleClass="campo" />
+                        <Label styleClass="tarjeta-subtitulo" text="Solo sobre el hospedaje" />
+                    </VBox>
+                </HBox>
+                <Label fx:id="lblEjemploImpuestos" styleClass="cuenta" maxWidth="Infinity" wrapText="true" />
+            </VBox>
+
+            <!-- Horarios -->
+            <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="seccion-titulo" text="Horarios" />
+                <Label styleClass="tarjeta-subtitulo" text="Horas que se proponen al crear una reserva (se pueden cambiar en cada una)" wrapText="true" />
+                <Separator opacity="0.5" />
+                <HBox spacing="12.0">
+                    <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                        <Label styleClass="etiqueta-campo" text="CHECK-IN DESDE" />
+                        <SelectorHora fx:id="hrCheckIn" maxWidth="Infinity" styleClass="campo" />
+                    </VBox>
+                    <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                        <Label styleClass="etiqueta-campo" text="CHECK-OUT HASTA" />
+                        <SelectorHora fx:id="hrCheckOut" maxWidth="Infinity" styleClass="campo" />
+                    </VBox>
+                </HBox>
+            </VBox>
+        </GridPane>
+    </VBox>
+</ScrollPane>

@@ -500,9 +500,10 @@ public class OfertaController {
                     .multiply(BigDecimal.valueOf(100 - descuento))
                     .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
-            lblPrecio.setText("Precio con oferta: $" + conOferta + " por noche (antes $" + precio + ")");
+            lblPrecio.setText("Precio con oferta: " + ni.edu.uam.rinkong.service.Moneda.ambos(conOferta)
+                    + " por noche (antes " + ni.edu.uam.rinkong.service.Moneda.usd(precio) + ")");
         } catch (NumberFormatException e) {
-            lblPrecio.setText("Precio normal: $" + habitacion.getPrecioNoche() + " por noche");
+            lblPrecio.setText("Precio normal: " + ni.edu.uam.rinkong.service.Moneda.ambos(habitacion.getPrecioNoche()) + " por noche");
         }
     }
 

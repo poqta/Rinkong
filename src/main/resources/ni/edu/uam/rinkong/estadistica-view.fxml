@@ -48,7 +48,7 @@
                 <VBox spacing="2.0">
                     <Label styleClass="kpi-etiqueta" text="TARIFA PROMEDIO" />
                     <Label fx:id="lblTarifa" styleClass="kpi-valor" text="\$0" />
-                    <Label styleClass="kpi-nota" text="Ingreso por noche vendida" />
+                    <Label fx:id="lblTarifaNota" styleClass="kpi-nota" text="Ingreso por noche vendida" />
                 </VBox>
             </HBox>
             <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-morado" HBox.hgrow="ALWAYS">

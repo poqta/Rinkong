@@ -23,6 +23,14 @@ public class Habitacion {
     @Column(name = "estado", nullable = false, length = 30)
     private String estado;
 
+    // Limpieza (housekeeping): Limpia, Sucia o En limpieza
+    public static final String LIMPIA = "Limpia";
+    public static final String SUCIA = "Sucia";
+    public static final String EN_LIMPIEZA = "En limpieza";
+
+    @Column(name = "estado_limpieza", nullable = false, length = 20)
+    private String estadoLimpieza = LIMPIA;
+
     public Habitacion() {
     }
 
@@ -72,5 +80,13 @@ public class Habitacion {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public String getEstadoLimpieza() {
+        return estadoLimpieza;
+    }
+
+    public void setEstadoLimpieza(String estadoLimpieza) {
+        this.estadoLimpieza = estadoLimpieza;
     }
 }

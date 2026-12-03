@@ -148,6 +148,8 @@ public class ReporteHabitacionService {
         // Envía a JasperReports los datos que aparecen en el resumen del PDF
         Map<String, Object> parametros = new HashMap<>();
         parametros.put("GENERADO", FECHA_HORA.format(LocalDateTime.now()));
+        parametros.put("HOTEL_NOMBRE", ni.edu.uam.rinkong.service.ConfiguracionService.actual().getNombreHotel());
+        parametros.put("TIPO_CAMBIO", ni.edu.uam.rinkong.service.ConfiguracionService.actual().getTipoCambio());
         parametros.put("TOTAL_HABITACIONES", ordenadas.size());
         parametros.put("OCUPADAS", ocupadas);
         parametros.put("RESERVADAS", reservadas);

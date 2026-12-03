@@ -29,7 +29,9 @@ public class UsuarioService {
         }
         Usuario encontrado = dao.buscarPorUsuario(usuario.strip());
         if (encontrado == null || !Contrasenas.verificar(contrasena, encontrado.getContrasenaHash())) {
-            Auditoria.registrarComo(usuario, Auditoria.INTENTO_FALLIDO, Auditoria.SESION, null,
+            // Si el usuario no existe se guarda enmascarado: a veces se escribe la contraseña en ese campo
+            Auditoria.registrarComo(encontrado == null ? enmascarar(usuario) : encontrado.getUsuario(),
+                    Auditoria.INTENTO_FALLIDO, Auditoria.SESION, null,
                     encontrado == null ? "Usuario inexistente" : "Contraseña incorrecta");
             throw new IllegalArgumentException("Usuario o contraseña incorrectos");
         }
@@ -137,7 +139,14 @@ public class UsuarioService {
                 guardado.getUsuario() + " cambió su propia contraseña");
     }
 
-    private void validar(Usuario u) {
+    /** "admin123" -> "ad******": no deja en la bitácora una posible contraseña. */
+    static String enmascarar(String texto) {
+        String t = texto == null ? "" : texto.strip();
+        if (t.length() <= 2) return "**";
+        return t.substring(0, 2) + "*".repeat(Math.min(t.length() - 2, 8));
+    }
+
+        private void validar(Usuario u) {
         if (u == null) {
             throw new IllegalArgumentException("El usuario no puede ser nulo");
         }

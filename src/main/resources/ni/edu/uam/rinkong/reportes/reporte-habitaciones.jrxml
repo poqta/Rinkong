@@ -35,6 +35,12 @@
 		</conditionalStyle>
 	</style>
 
+	<parameter name="HOTEL_NOMBRE" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Rinkong"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="TIPO_CAMBIO" class="java.math.BigDecimal">
+		<defaultValueExpression><![CDATA[new java.math.BigDecimal("36.6243")]]></defaultValueExpression>
+	</parameter>
 	<parameter name="GENERADO" class="java.lang.String"/>
 	<parameter name="TOTAL_HABITACIONES" class="java.lang.Integer"/>
 	<parameter name="OCUPADAS" class="java.lang.Integer"/>
@@ -54,13 +60,13 @@
 
 	<title>
 		<band height="72">
-			<staticText>
+			<textField>
 				<reportElement x="0" y="0" width="500" height="30" forecolor="#1E3A4C"/>
 				<textElement verticalAlignment="Middle">
 					<font size="22" isBold="true"/>
 				</textElement>
-				<text><![CDATA[RINKONG]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[$P{HOTEL_NOMBRE}]]></textFieldExpression>
+			</textField>
 			<staticText>
 				<reportElement x="0" y="30" width="500" height="18" forecolor="#44778B"/>
 				<textElement>
@@ -224,7 +230,7 @@
 				<textElement>
 					<font size="8"/>
 				</textElement>
-				<text><![CDATA[Rinkong · Sistema de reservas · UAM]]></text>
+				<text><![CDATA[Generado con Rinkong · Sistema de reservas]]></text>
 			</staticText>
 			<textField>
 				<reportElement x="602" y="4" width="160" height="14" forecolor="#94A3B8"/>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefHeight="720.0" prefWidth="1080.0" spacing="16.0" styleClass="modulo" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.LimpiezaController">
+    <padding>
+        <Insets bottom="24.0" left="30.0" right="30.0" top="22.0" />
+    </padding>
+
+    <fx:define>
+        <ToggleGroup fx:id="grupoFiltro" />
+    </fx:define>
+
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <VBox spacing="4.0">
+            <Label styleClass="miga" text="INICIO  ›  LIMPIEZA" />
+            <Label styleClass="titulo-pagina" text="Limpieza de habitaciones" />
+            <Label styleClass="subtitulo" text="Al hacer check-out la habitación queda sucia. Primero se limpian las que reciben huéspedes hoy." />
+        </VBox>
+        <Region HBox.hgrow="ALWAYS" />
+        <Button mnemonicParsing="false" onAction="#Recargar" styleClass="boton-secundario" text="Actualizar" />
+    </HBox>
+
+    <!-- Resumen -->
+    <HBox spacing="16.0">
+        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-morado" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-llegada" /></StackPane>
+            <VBox spacing="2.0">
+                <Label styleClass="kpi-etiqueta" text="PRIORITARIAS" />
+                <Label fx:id="lblPrioritarias" styleClass="kpi-valor" text="0" />
+                <Label styleClass="kpi-nota" text="Sucias con llegada hoy" />
+            </VBox>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-dorado" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-limpieza" /></StackPane>
+            <VBox spacing="2.0">
+                <Label styleClass="kpi-etiqueta" text="SUCIAS" />
+                <Label fx:id="lblSucias" styleClass="kpi-valor" text="0" />
+                <Label styleClass="kpi-nota" text="Pendientes de limpiar" />
+            </VBox>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-azul" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-habitaciones" /></StackPane>
+            <VBox spacing="2.0">
+                <Label styleClass="kpi-etiqueta" text="EN LIMPIEZA" />
+                <Label fx:id="lblEnLimpieza" styleClass="kpi-valor" text="0" />
+                <Label styleClass="kpi-nota" text="El personal está en ellas" />
+            </VBox>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="14.0" styleClass="kpi,kpi-verde" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="kpi-icono-caja"><Region styleClass="icono,icono-grande,icono-inicio" /></StackPane>
+            <VBox spacing="2.0">
+                <Label styleClass="kpi-etiqueta" text="LIMPIAS" />
+                <Label fx:id="lblLimpias" styleClass="kpi-valor" text="0" />
+                <Label styleClass="kpi-nota" text="Listas para recibir huéspedes" />
+            </VBox>
+        </HBox>
+    </HBox>
+
+    <VBox spacing="12.0" styleClass="tarjeta" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <Label styleClass="seccion-titulo" text="Habitaciones" />
+            <Region HBox.hgrow="ALWAYS" />
+            <ToggleButton fx:id="tglPendientes" mnemonicParsing="false" selected="true" styleClass="chip-filtro" text="Pendientes" toggleGroup="$grupoFiltro" />
+            <ToggleButton fx:id="tglTodas" mnemonicParsing="false" styleClass="chip-filtro" text="Todas" toggleGroup="$grupoFiltro" />
+            <ToggleButton fx:id="tglLimpias" mnemonicParsing="false" styleClass="chip-filtro" text="Limpias" toggleGroup="$grupoFiltro" />
+        </HBox>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente" VBox.vgrow="ALWAYS">
+            <FlowPane fx:id="flowHabitaciones" hgap="12.0" vgap="12.0" />
+        </ScrollPane>
+    </VBox>
+</VBox>

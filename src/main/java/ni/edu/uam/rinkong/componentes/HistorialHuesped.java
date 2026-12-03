@@ -74,7 +74,8 @@ public final class HistorialHuesped {
 
         // Indicadores
         HBox indicadores = new HBox(14,
-                indicador("TOTAL GASTADO", DINERO.format(gastado), "Estadías finalizadas y en curso", "kpi-dorado"),
+                indicador("TOTAL GASTADO", DINERO.format(gastado),
+                        ni.edu.uam.rinkong.service.Moneda.enCordobas(gastado) + " · hospedaje sin impuestos", "kpi-dorado"),
                 indicador("ESTADÍAS", String.valueOf(estadias.size()), noches + (noches == 1 ? " noche" : " noches"), "kpi-azul"),
                 indicador("PRÓXIMAS", String.valueOf(proximas), "Reservas confirmadas", "kpi-verde"),
                 indicador("ÚLTIMA VISITA", ultimaVisita, canceladas + " cancelada(s)", "kpi-morado"));

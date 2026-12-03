@@ -26,8 +26,8 @@
                     </clip>
                 </ImageView>
                 <VBox spacing="1.0">
-                    <Label styleClass="marca-titulo" text="Rinkong" />
-                    <Label styleClass="marca-subtitulo" text="HOTEL · RECEPCIÓN" />
+                    <Label fx:id="lblMarca" maxWidth="150.0" styleClass="marca-titulo" text="Rinkong" wrapText="true" />
+                    <Label styleClass="marca-subtitulo" text="RINKONG · RECEPCIÓN" />
                 </VBox>
             </HBox>
 
@@ -54,6 +54,10 @@
                     <Button fx:id="btnCalendario" maxWidth="Infinity" mnemonicParsing="false" onAction="#Calendario" styleClass="menu-boton" text="Calendario">
                         <graphic><Region styleClass="icono,icono-calendario" /></graphic>
                         <tooltip><Tooltip text="Disponibilidad de habitaciones por día" /></tooltip>
+                    </Button>
+                    <Button fx:id="btnLimpieza" maxWidth="Infinity" mnemonicParsing="false" onAction="#Limpieza" styleClass="menu-boton" text="Limpieza">
+                        <graphic><Region styleClass="icono,icono-limpieza" /></graphic>
+                        <tooltip><Tooltip text="Habitaciones sucias, en limpieza y limpias" /></tooltip>
                     </Button>
                     <Button fx:id="btnHabitaciones" maxWidth="Infinity" mnemonicParsing="false" onAction="#Habitaciones" styleClass="menu-boton" text="Habitaciones">
                         <graphic><Region styleClass="icono,icono-habitaciones" /></graphic>
@@ -87,6 +91,10 @@
                         <graphic><Region styleClass="icono,icono-usuarios" /></graphic>
                         <tooltip><Tooltip text="Cuentas del personal y sus roles" /></tooltip>
                     </Button>
+                    <Button fx:id="btnConfiguracion" maxWidth="Infinity" mnemonicParsing="false" onAction="#Configuracion" styleClass="menu-boton" text="Configuración">
+                        <graphic><Region styleClass="icono,icono-ajustes" /></graphic>
+                        <tooltip><Tooltip text="Datos del hotel, tipo de cambio, impuestos y horarios" /></tooltip>
+                    </Button>
                     <Button fx:id="btnBitacora" maxWidth="Infinity" mnemonicParsing="false" onAction="#Bitacora" styleClass="menu-boton" text="Bitácora">
                         <graphic><Region styleClass="icono,icono-bitacora" /></graphic>
                         <tooltip><Tooltip text="Quién hizo qué y cuándo" /></tooltip>
@@ -95,12 +103,12 @@
             </ScrollPane>
 
             <!-- Cambia toda la aplicación entre modo claro y oscuro -->
-            <ToggleButton fx:id="tglModoOscuro" maxWidth="Infinity" mnemonicParsing="false" styleClass="toggle-tema" text="Modo oscuro">
+            <ToggleButton fx:id="tglModoOscuro" maxWidth="Infinity" minHeight="-Infinity" mnemonicParsing="false" styleClass="toggle-tema" text="Modo oscuro">
                 <graphic><Region fx:id="icoTema" styleClass="icono,icono-luna" /></graphic>
             </ToggleButton>
 
             <!-- Usuario conectado -->
-            <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="usuario-caja">
+            <HBox alignment="CENTER_LEFT" minHeight="-Infinity" spacing="10.0" styleClass="usuario-caja">
                 <Label fx:id="lblAvatarMenu" styleClass="avatar,avatar-menu" text="--" />
                 <VBox spacing="1.0" HBox.hgrow="ALWAYS">
                     <Label fx:id="lblUsuarioMenu" styleClass="version-titulo" text="Usuario" />
@@ -218,6 +226,15 @@
                             </HBox>
 
                             <FlowPane fx:id="flowHabitaciones" hgap="10.0" vgap="10.0" />
+
+                            <Separator opacity="0.5">
+                                <VBox.margin><Insets top="6.0" /></VBox.margin>
+                            </Separator>
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <Label styleClass="seccion-titulo" text="Pendientes de hoy" />
+                                <Label fx:id="lblPendientesConteo" styleClass="resultado" />
+                            </HBox>
+                            <VBox fx:id="listaPendientes" spacing="4.0" />
                         </VBox>
 
                         <!-- Columna derecha -->
@@ -255,9 +272,15 @@
                             </VBox>
 
                             <VBox spacing="8.0" styleClass="destacada">
-                                <Label styleClass="destacada-etiqueta" text="CONTROL DE CONCURRENCIA" />
-                                <Label styleClass="destacada-titulo" text="Reservas seguras" />
-                                <Label styleClass="destacada-texto" text="Las reservas se procesan de forma sincronizada: dos recepcionistas no pueden reservar la misma habitación al mismo tiempo." wrapText="true" />
+                                <Label styleClass="destacada-etiqueta" text="TIPO DE CAMBIO" />
+                                <Label fx:id="lblTipoCambio" styleClass="destacada-titulo" text="US$ 1 = C$ —" />
+                                <Label fx:id="lblTipoCambioFecha" styleClass="destacada-texto" />
+                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                    <VBox.margin><Insets top="4.0" /></VBox.margin>
+                                    <TextField fx:id="txtConvertir" prefWidth="110.0" promptText="US$" styleClass="campo-claro" />
+                                    <Label styleClass="destacada-texto" text="=" />
+                                    <Label fx:id="lblConvertido" styleClass="destacada-titulo" style="-fx-font-size: 16px;" text="C$ 0.00" />
+                                </HBox>
                                 <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="estado-pill">
                                     <VBox.margin><Insets top="6.0" /></VBox.margin>
                                     <Circle fill="#4ADE80" radius="4.0" />

@@ -46,6 +46,12 @@ public class HabitacionController {
     @FXML
     private TableColumn<Habitacion, String> colEstado;
     @FXML
+    private TableColumn<Habitacion, String> colPrecioNio;
+    @FXML
+    private TableColumn<Habitacion, String> colLimpieza;
+    @FXML
+    private Label lblPrecioNio;
+    @FXML
     private Button btnGuardar;
     @FXML
     private Button btnActualizar;
@@ -89,6 +95,20 @@ public class HabitacionController {
             BuscadorTabla.aplicar(tablaHabitaciones, habitaciones, txtBuscar, h ->
                     h.getNumero() + " " + h.getTipo() + " " + h.getPrecioNoche() + " " + h.getEstado(), lblConteo);
             Insignias.aplicar(colEstado);
+
+            // Precio en córdobas y estado de limpieza
+            colPrecioNio.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(
+                    ni.edu.uam.rinkong.service.Moneda.enCordobas(d.getValue().getPrecioNoche())));
+            colLimpieza.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getEstadoLimpieza()));
+            Insignias.aplicar(colLimpieza);
+            txtPrecio.textProperty().addListener((o, a, texto) -> {
+                try {
+                    BigDecimal p = new BigDecimal(texto.strip());
+                    lblPrecioNio.setText("Equivale a " + ni.edu.uam.rinkong.service.Moneda.enCordobas(p) + " por noche");
+                } catch (RuntimeException e) {
+                    lblPrecioNio.setText("");
+                }
+            });
             tablaHabitaciones.getSelectionModel().selectedItemProperty()
                     .addListener((observable, anterior, actual) -> seleccionar(actual));
         }

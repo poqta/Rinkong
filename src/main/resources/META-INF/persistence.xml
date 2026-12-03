@@ -14,6 +14,9 @@
         <class>ni.edu.uam.rinkong.model.Reserva</class>
         <class>ni.edu.uam.rinkong.model.Usuario</class>
         <class>ni.edu.uam.rinkong.model.Bitacora</class>
+        <class>ni.edu.uam.rinkong.model.Configuracion</class>
+        <class>ni.edu.uam.rinkong.model.Cargo</class>
+        <class>ni.edu.uam.rinkong.model.Pago</class>
 
         <properties>
 

@@ -304,6 +304,11 @@ public class ReservaDAO {
 
             reserva.setEstado(Reserva.FINALIZADA);
             reserva.setSalidaReal(java.time.LocalDateTime.now());
+
+            // Después del check-out la habitación queda pendiente de limpieza
+            if (reserva.getEstado().equals(Reserva.FINALIZADA) && reserva.getHabitacion() != null) {
+                reserva.getHabitacion().setEstadoLimpieza(Habitacion.SUCIA);
+            }
             tx.commit();
 
         } catch (RuntimeException e) {

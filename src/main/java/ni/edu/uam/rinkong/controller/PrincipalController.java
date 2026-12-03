@@ -32,7 +32,11 @@ import ni.edu.uam.rinkong.componentes.ExportadorCsv;
 import ni.edu.uam.rinkong.componentes.Inactividad;
 import ni.edu.uam.rinkong.seguridad.Auditoria;
 import ni.edu.uam.rinkong.componentes.Tema;
+import ni.edu.uam.rinkong.model.Configuracion;
 import ni.edu.uam.rinkong.model.Habitacion;
+import ni.edu.uam.rinkong.service.ConfiguracionService;
+import ni.edu.uam.rinkong.service.CuentaService;
+import ni.edu.uam.rinkong.service.Moneda;
 import ni.edu.uam.rinkong.model.Reserva;
 import ni.edu.uam.rinkong.model.Usuario;
 import ni.edu.uam.rinkong.seguridad.Sesion;
@@ -96,6 +100,24 @@ public class PrincipalController {
     private Label lblAtajos;
     @FXML
     private Button btnCalendario;
+    @FXML
+    private Button btnLimpieza;
+    @FXML
+    private Button btnConfiguracion;
+    @FXML
+    private Label lblMarca;
+    @FXML
+    private Label lblPendientesConteo;
+    @FXML
+    private VBox listaPendientes;
+    @FXML
+    private Label lblTipoCambio;
+    @FXML
+    private Label lblTipoCambioFecha;
+    @FXML
+    private javafx.scene.control.TextField txtConvertir;
+    @FXML
+    private Label lblConvertido;
     @FXML
     private Button btnBitacora;
     @FXML
@@ -209,6 +231,8 @@ public class PrincipalController {
         });
 
         actual = this;
+        mostrarMarca();
+        txtConvertir.textProperty().addListener((o, a, b) -> convertir());
         mostrarUsuario();
         aplicarPermisos();
 
@@ -252,7 +276,7 @@ public class PrincipalController {
     private void aplicarPermisos() {
         boolean admin = Sesion.esAdministrador();
         for (javafx.scene.Node n : List.of(btnHabitaciones, btnReportes, btnEstadisticas,
-                lblSeccionAdmin, btnUsuarios, btnBitacora, btnAccesoHabitaciones, btnAccesoEstadisticas)) {
+                lblSeccionAdmin, btnUsuarios, btnBitacora, btnConfiguracion, btnAccesoHabitaciones, btnAccesoEstadisticas)) {
             n.setVisible(admin);
             n.setManaged(admin);
         }
@@ -427,6 +451,50 @@ public class PrincipalController {
     }
 
     @FXML
+    public void Limpieza() {
+        mostrarModulo("limpieza-view.fxml", btnLimpieza, null);
+    }
+
+    @FXML
+    public void Configuracion() {
+        if (soloAdministrador()) {
+            mostrarModulo("configuracion-view.fxml", btnConfiguracion, null);
+        }
+    }
+
+    /** Vuelve a mostrar el nombre del hotel y el tipo de cambio (después de cambiar la configuración). */
+    public static void actualizarMarca() {
+        if (actual != null) actual.mostrarMarca();
+    }
+
+    private void mostrarMarca() {
+        Configuracion c = ConfiguracionService.actual();
+        lblMarca.setText(c.getNombreHotel());
+        // Nombres largos: letra más chica y hasta dos líneas
+        lblMarca.setMinHeight(Region.USE_PREF_SIZE);
+        lblMarca.setStyle(c.getNombreHotel().length() > 14 ? "-fx-font-size: 16px;" : "");
+        lblMarca.setTooltip(new Tooltip(c.getNombreHotel()));
+        lblTipoCambio.setText("US$ 1 = C$ " + c.getTipoCambio().setScale(2, java.math.RoundingMode.HALF_UP));
+        lblTipoCambioFecha.setText(c.getTipoCambioFecha() == null ? "Actualícelo en Configuración"
+                : "Actualizado el " + c.getTipoCambioFecha().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        if (contenedor.getScene() != null && contenedor.getScene().getWindow() instanceof Stage st) {
+            st.setTitle(c.getNombreHotel() + " · Rinkong");
+        }
+        convertir();
+    }
+
+    // Convertidor rápido US$ -> C$ del panel de inicio
+    private void convertir() {
+        try {
+            String t = txtConvertir.getText() == null ? "" : txtConvertir.getText().strip().replace(",", "");
+            java.math.BigDecimal usd = t.isEmpty() ? java.math.BigDecimal.ONE : new java.math.BigDecimal(t);
+            lblConvertido.setText(Moneda.enCordobas(usd));
+        } catch (NumberFormatException e) {
+            lblConvertido.setText("—");
+        }
+    }
+
+    @FXML
     public void Calendario() {
         mostrarModulo("calendario-view.fxml", btnCalendario, null);
     }
@@ -493,7 +561,7 @@ public class PrincipalController {
     // Resalta en el menú el módulo que está abierto
     private void marcarActivo(Button activo) {
         for (Button b : List.of(btnInicio, btnHabitaciones, btnHuespedes, btnReservas, btnReportes, btnOfertas,
-                btnEstadisticas, btnUsuarios, btnCalendario, btnBitacora)) {
+                btnEstadisticas, btnUsuarios, btnCalendario, btnBitacora, btnLimpieza, btnConfiguracion)) {
             b.getStyleClass().remove("activo");
         }
         activo.getStyleClass().add("activo");
@@ -568,6 +636,8 @@ public class PrincipalController {
 
             construirMapa(habitaciones, estados, confirmadas, hoy);
             construirLlegadas(confirmadas, hoy);
+            construirPendientes(habitaciones, confirmadas, hoy);
+            mostrarMarca();
 
         } catch (RuntimeException e) {
             lblEstadoSistema.setText("Sin conexión a la base de datos");
@@ -595,6 +665,11 @@ public class PrincipalController {
             lblEstado.getStyleClass().add("tile-estado");
 
             VBox mosaico = new VBox(1, numero, tipo, lblEstado);
+            if (!Habitacion.LIMPIA.equals(h.getEstadoLimpieza())) {
+                Label limpieza = new Label("● " + h.getEstadoLimpieza());
+                limpieza.getStyleClass().add("tile-limpieza");
+                mosaico.getChildren().add(limpieza);
+            }
             mosaico.getStyleClass().addAll("habitacion-tile", "tile-" + estado.toLowerCase());
             Tooltip.install(mosaico, crearTooltip(h, estado, confirmadas, hoy));
             Animaciones.crecerAlPasar(mosaico);
@@ -707,6 +782,95 @@ public class PrincipalController {
 
             listaLlegadas.getChildren().add(fila);
         }
+    }
+
+    /**
+     * Pendientes de recepción: llegadas atrasadas, salidas vencidas, cuentas con saldo
+     * y habitaciones sucias que reciben huéspedes hoy. Cada fila lleva a donde se resuelve.
+     */
+    private void construirPendientes(List<Habitacion> habitaciones, List<Reserva> activas, LocalDate hoy) {
+        listaPendientes.getChildren().clear();
+        java.time.LocalDateTime ahora = java.time.LocalDateTime.now();
+        int total = 0;
+
+        for (Reserva r : activas) {
+            if (Reserva.CONFIRMADA.equals(r.getEstado()) && r.getFechaEntrada().isBefore(hoy) && r.getFechaSalida().isAfter(hoy)) {
+                agregarPendiente("pendiente-alerta", "Llegada atrasada", nombre(r) + " · Hab. " + r.getHabitacion().getNumero()
+                        + " · debía llegar el " + r.getFechaEntrada().format(DateTimeFormatter.ofPattern("dd/MM")),
+                        () -> abrirReservaDesdeCalendario(r.getIdReserva()));
+                total++;
+            }
+        }
+        for (Reserva r : activas) {
+            if (!r.getSalida().isAfter(ahora)) {
+                agregarPendiente("pendiente-alerta", "Check-out vencido", nombre(r) + " · Hab. " + r.getHabitacion().getNumero()
+                        + " · debía salir " + r.getSalida().format(DateTimeFormatter.ofPattern("dd/MM HH:mm")),
+                        () -> abrirReservaDesdeCalendario(r.getIdReserva()));
+                total++;
+            } else if (r.getFechaSalida().equals(hoy)) {
+                agregarPendiente("pendiente-aviso", "Sale hoy", nombre(r) + " · Hab. " + r.getHabitacion().getNumero()
+                        + " · check-out hasta las " + r.getSalida().format(HORA),
+                        () -> abrirReservaDesdeCalendario(r.getIdReserva()));
+                total++;
+            }
+        }
+        try {
+            List<Reserva> enCurso = activas.stream().filter(r -> Reserva.EN_CURSO.equals(r.getEstado())).toList();
+            Map<Long, java.math.BigDecimal> saldos = new CuentaService().saldos(enCurso);
+            for (Reserva r : enCurso) {
+                java.math.BigDecimal saldo = saldos.getOrDefault(r.getIdReserva(), java.math.BigDecimal.ZERO);
+                if (saldo.compareTo(new java.math.BigDecimal("0.01")) >= 0) {
+                    agregarPendiente("pendiente-dinero", "Saldo pendiente", nombre(r) + " · Hab. " + r.getHabitacion().getNumero()
+                            + " · " + Moneda.ambos(saldo),
+                            () -> CuentaController.abrir(contenedor.getScene().getWindow(), r.getIdReserva(), this::cargarEstadisticas));
+                    total++;
+                }
+            }
+        } catch (RuntimeException e) {
+            // Si las tablas de cuenta no existen todavía (migración pendiente), no se muestran saldos
+        }
+        for (Habitacion h : habitaciones) {
+            boolean llegaHoy = activas.stream().anyMatch(r -> Reserva.CONFIRMADA.equals(r.getEstado())
+                    && r.getHabitacion().getIdHabitacion().equals(h.getIdHabitacion()) && r.getFechaEntrada().equals(hoy));
+            if (llegaHoy && !Habitacion.LIMPIA.equals(h.getEstadoLimpieza())) {
+                agregarPendiente("pendiente-aviso", "Limpiar antes de la llegada", "Hab. " + h.getNumero()
+                        + " está " + h.getEstadoLimpieza().toLowerCase() + " y hoy llega un huésped", this::Limpieza);
+                total++;
+            }
+        }
+
+        lblPendientesConteo.setText(total == 0 ? "Todo en orden" : total + " pendiente(s)");
+        if (total > MAX_PENDIENTES) {
+            Label mas = new Label("y " + (total - MAX_PENDIENTES) + " más · revise Reservas o el Calendario");
+            mas.getStyleClass().add("vacio");
+            listaPendientes.getChildren().add(mas);
+        }
+        if (total == 0) {
+            Label vacio = new Label("No hay llegadas atrasadas, salidas vencidas, saldos ni habitaciones por limpiar.");
+            vacio.getStyleClass().add("vacio");
+            listaPendientes.getChildren().add(vacio);
+        }
+    }
+
+    private static final int MAX_PENDIENTES = 8;
+
+    private void agregarPendiente(String estilo, String titulo, String detalle, Runnable accion) {
+        if (listaPendientes.getChildren().size() >= MAX_PENDIENTES) return;
+        Label t = new Label(titulo);
+        t.getStyleClass().add("pendiente-titulo");
+        Label d = new Label(detalle);
+        d.getStyleClass().add("llegada-detalle");
+        Region marca = new Region();
+        marca.getStyleClass().addAll("pendiente-marca", estilo);
+        Region espacio = new Region();
+        HBox.setHgrow(espacio, Priority.ALWAYS);
+        Label ir = new Label("Resolver ›");
+        ir.getStyleClass().add("pendiente-ir");
+        HBox fila = new HBox(10, marca, new VBox(1, t, d), espacio, ir);
+        fila.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        fila.getStyleClass().add("llegada-fila");
+        fila.setOnMouseClicked(e -> accion.run());
+        listaPendientes.getChildren().add(fila);
     }
 
     // ================================================================ AUXILIARES

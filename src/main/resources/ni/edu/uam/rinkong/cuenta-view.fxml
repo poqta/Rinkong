@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefHeight="760.0" prefWidth="1160.0" spacing="16.0" styleClass="modulo" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.rinkong.controller.CuentaController">
+    <padding>
+        <Insets bottom="20.0" left="26.0" right="26.0" top="20.0" />
+    </padding>
+
+    <fx:define>
+        <ToggleGroup fx:id="grupoMoneda" />
+    </fx:define>
+
+    <!-- Encabezado -->
+    <HBox alignment="CENTER_LEFT" spacing="14.0">
+        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+            <Label fx:id="lblNumero" styleClass="miga" text="CUENTA DEL HUÉSPED" />
+            <Label fx:id="lblHuesped" styleClass="titulo-pagina" text="Huésped" />
+            <Label fx:id="lblEstadia" styleClass="subtitulo" text="—" />
+        </VBox>
+        <Label fx:id="lblEstado" styleClass="badge" text="—" />
+        <VBox alignment="CENTER_RIGHT" spacing="2.0" styleClass="saldo-caja">
+            <Label styleClass="kpi-etiqueta" text="SALDO PENDIENTE" />
+            <Label fx:id="lblSaldoGrande" styleClass="saldo-valor" text="US$ 0.00" />
+            <Label fx:id="lblSaldoGrandeNio" styleClass="kpi-nota" text="C$ 0.00" />
+        </VBox>
+    </HBox>
+
+    <!-- Si la ventana es baja, el contenido se desplaza en lugar de aplastarse -->
+    <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente" VBox.vgrow="ALWAYS">
+    <HBox minHeight="-Infinity" spacing="16.0">
+
+        <!-- Detalle y consumos -->
+        <VBox spacing="10.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <VBox spacing="2.0">
+                    <Label styleClass="seccion-titulo" text="Detalle de la cuenta" />
+                    <Label styleClass="tarjeta-subtitulo" text="Precios en US$ sin impuestos" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnAnularCargo" minWidth="-Infinity" mnemonicParsing="false" onAction="#AnularCargo" styleClass="boton-secundario" text="Anular consumo">
+                    <tooltip><Tooltip text="Solo Administrador: quita un consumo cargado por error" /></tooltip>
+                </Button>
+            </HBox>
+
+            <TableView fx:id="tablaLineas" minHeight="160.0" styleClass="tabla" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
+                </columnResizePolicy>
+                <columns>
+                    <TableColumn fx:id="colFecha" prefWidth="80.0" text="Fecha" />
+                    <TableColumn fx:id="colCategoria" prefWidth="110.0" text="Tipo" />
+                    <TableColumn fx:id="colConcepto" prefWidth="220.0" text="Concepto" />
+                    <TableColumn fx:id="colCantidad" prefWidth="50.0" style="-fx-alignment: CENTER;" text="Cant." />
+                    <TableColumn fx:id="colPrecio" prefWidth="85.0" style="-fx-alignment: CENTER-RIGHT;" text="Precio" />
+                    <TableColumn fx:id="colImporte" prefWidth="90.0" style="-fx-alignment: CENTER-RIGHT;" text="Importe" />
+                </columns>
+                <placeholder>
+                    <Label text="Sin cargos" />
+                </placeholder>
+            </TableView>
+
+            <!-- Agregar consumo -->
+            <Label styleClass="etiqueta-campo" text="AGREGAR CONSUMO A LA CUENTA" />
+            <HBox alignment="BOTTOM_LEFT" spacing="8.0">
+                <ComboBox fx:id="cmbCategoria" prefWidth="150.0" promptText="Categoría" styleClass="campo" />
+                <TextField fx:id="txtConcepto" promptText="Concepto (ej. Cena para 2)" styleClass="campo" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="txtCantidad" prefWidth="60.0" promptText="Cant." styleClass="campo" text="1" />
+                <TextField fx:id="txtPrecio" prefWidth="95.0" promptText="Precio US$" styleClass="campo" />
+                <Button fx:id="btnAgregarCargo" minWidth="-Infinity" mnemonicParsing="false" onAction="#AgregarCargo" styleClass="boton,boton-primario" text="Agregar" />
+            </HBox>
+            <Label fx:id="lblCargoNio" styleClass="tarjeta-subtitulo" />
+        </VBox>
+
+        <!-- Resumen y cobro -->
+        <VBox minWidth="340.0" prefWidth="360.0" spacing="14.0">
+            <VBox minHeight="-Infinity" spacing="6.0" styleClass="tarjeta">
+                <Label styleClass="seccion-titulo" text="Resumen" />
+                <GridPane hgap="8.0" vgap="5.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints halignment="RIGHT" />
+                    </columnConstraints>
+                    <Label styleClass="texto-leyenda" text="Hospedaje" GridPane.rowIndex="0" />
+                    <Label fx:id="lblHospedaje" styleClass="resumen-valor" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <Label styleClass="texto-leyenda" text="Consumos" GridPane.rowIndex="1" />
+                    <Label fx:id="lblExtras" styleClass="resumen-valor" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <Label styleClass="texto-leyenda" text="Subtotal" GridPane.rowIndex="2" />
+                    <Label fx:id="lblSubtotal" styleClass="resumen-valor" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    <Label fx:id="lblIvaTexto" styleClass="texto-leyenda" text="IVA" GridPane.rowIndex="3" />
+                    <Label fx:id="lblIva" styleClass="resumen-valor" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    <Label fx:id="lblInturTexto" styleClass="texto-leyenda" text="INTUR" GridPane.rowIndex="4" />
+                    <Label fx:id="lblIntur" styleClass="resumen-valor" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                </GridPane>
+                <Separator opacity="0.6" />
+                <HBox alignment="CENTER_LEFT">
+                    <Label styleClass="resumen-total-etiqueta" text="TOTAL" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <VBox alignment="CENTER_RIGHT">
+                        <Label fx:id="lblTotal" styleClass="resumen-total" />
+                        <Label fx:id="lblTotalNio" styleClass="kpi-nota" />
+                    </VBox>
+                </HBox>
+                <HBox alignment="CENTER_LEFT">
+                    <Label styleClass="texto-leyenda" text="Pagado" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblPagado" styleClass="resumen-valor" />
+                </HBox>
+                <Label fx:id="lblTipoCambio" styleClass="tarjeta-subtitulo" />
+            </VBox>
+
+            <VBox minHeight="-Infinity" spacing="8.0" styleClass="tarjeta" VBox.vgrow="ALWAYS">
+                <Label styleClass="seccion-titulo" text="Registrar pago" />
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <ToggleButton fx:id="tglUsd" minWidth="-Infinity" mnemonicParsing="false" selected="true" styleClass="chip-filtro" text="US$" toggleGroup="$grupoMoneda" />
+                    <ToggleButton fx:id="tglNio" minWidth="-Infinity" mnemonicParsing="false" styleClass="chip-filtro" text="C$" toggleGroup="$grupoMoneda" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <ComboBox fx:id="cmbMetodo" prefWidth="130.0" styleClass="campo" />
+                </HBox>
+                <HBox spacing="8.0">
+                    <TextField fx:id="txtMonto" promptText="Monto recibido" styleClass="campo" HBox.hgrow="ALWAYS" />
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#UsarSaldo" styleClass="boton-secundario" style="-fx-pref-height: 36px;" text="Todo el saldo" />
+                </HBox>
+                <TextField fx:id="txtReferencia" promptText="Referencia (últimos 4 dígitos, No. de transferencia)" styleClass="campo" />
+                <Label fx:id="lblVuelto" maxWidth="Infinity" styleClass="vuelto" wrapText="true" />
+                <Button fx:id="btnCobrar" maxWidth="Infinity" mnemonicParsing="false" onAction="#Cobrar" styleClass="boton,boton-exito" text="Cobrar" />
+
+                <HBox alignment="CENTER_LEFT">
+                    <VBox.margin><Insets top="4.0" /></VBox.margin>
+                    <Label styleClass="etiqueta-campo" text="PAGOS REGISTRADOS" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Hyperlink fx:id="lnkAnularPago" onAction="#AnularPago" style="-fx-text-fill: -rk-peligro; -fx-font-size: 11px;" text="Anular pago" />
+                </HBox>
+                <ListView fx:id="listaPagos" minHeight="70.0" prefHeight="110.0" styleClass="lista-pagos" VBox.vgrow="ALWAYS" />
+            </VBox>
+        </VBox>
+    </HBox>
+    </ScrollPane>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+        <Label fx:id="lblMensaje" maxWidth="Infinity" styleClass="mensaje" HBox.hgrow="ALWAYS" />
+        <Button mnemonicParsing="false" onAction="#EstadoCuentaPdf" styleClass="boton-secundario" style="-fx-pref-height: 38px;" text="Estado de cuenta (PDF)" />
+        <Button fx:id="btnCerrar" cancelButton="true" mnemonicParsing="false" onAction="#Cerrar" prefWidth="120.0" styleClass="boton,boton-oscuro" text="Cerrar" />
+    </HBox>
+</VBox>

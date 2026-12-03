@@ -146,3 +146,22 @@
 .cal-celda-bloqueada {
     -fx-background-color: #222C3A;
 }
+
+.badge-limpia,
+.tabla .table-row-cell .label.badge-limpia { -fx-background-color: #16342A; -fx-text-fill: #6FD3A8; }
+.badge-sucia, .badge-anulacion,
+.tabla .table-row-cell .label.badge-sucia,
+.tabla .table-row-cell .label.badge-anulacion { -fx-background-color: #3A1F1D; -fx-text-fill: #F2A49D; }
+.badge-en-limpieza,
+.tabla .table-row-cell .label.badge-en-limpieza { -fx-background-color: #2A2519; -fx-text-fill: #E3C489; }
+.badge-cargo, .badge-pago,
+.tabla .table-row-cell .label.badge-cargo,
+.tabla .table-row-cell .label.badge-pago { -fx-background-color: #16342A; -fx-text-fill: #6FD3A8; }
+.badge-limpieza, .badge-configuracion,
+.tabla .table-row-cell .label.badge-limpieza,
+.tabla .table-row-cell .label.badge-configuracion { -fx-background-color: #234A66; -fx-text-fill: #A9D3E8; }
+
+.tile-limpieza { -fx-text-fill: #F2A49D; }
+.saldo-valor { -fx-text-fill: #F2A49D; }
+.saldo-valor.saldo-cero { -fx-text-fill: #6FD3A8; }
+.limpieza-prioridad { -fx-background-color: #D4AF6A; -fx-text-fill: #0E1621; }

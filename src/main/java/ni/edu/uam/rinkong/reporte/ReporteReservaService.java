@@ -61,6 +61,8 @@ public class ReporteReservaService {
         Map<String, Object> parametros = new HashMap<>();
         parametros.put("FILTROS", descripcion == null || descripcion.isBlank() ? "Todas las reservas" : descripcion);
         parametros.put("GENERADO", FECHA_HORA.format(LocalDateTime.now()));
+        parametros.put("HOTEL_NOMBRE", ni.edu.uam.rinkong.service.ConfiguracionService.actual().getNombreHotel());
+        parametros.put("TIPO_CAMBIO", ni.edu.uam.rinkong.service.ConfiguracionService.actual().getTipoCambio());
         parametros.put("INGRESO_TOTAL", ingresoTotal);
 
         try {

@@ -62,6 +62,8 @@ public class EstadisticaController {
     @FXML
     private Label lblTarifa;
     @FXML
+    private Label lblTarifaNota;
+    @FXML
     private Label lblCancelacion;
     @FXML
     private Label lblOcupacionPromedio;
@@ -117,10 +119,11 @@ public class EstadisticaController {
         // Indicadores
         Resumen r = estadisticas.resumen(enPeriodo);
         lblIngresos.setText(DINERO_CORTO.format(r.ingresos()));
-        lblIngresosNota.setText(DINERO.format(r.ingresos()) + " · confirmadas y finalizadas");
+        lblIngresosNota.setText(ni.edu.uam.rinkong.service.Moneda.enCordobas(r.ingresos()) + " · sin impuestos");
         lblNoches.setText(String.valueOf(r.noches()));
         lblReservasNota.setText(r.reservas() + " reserva(s) en el período");
         lblTarifa.setText(DINERO.format(r.tarifaPromedio()));
+        lblTarifaNota.setText(ni.edu.uam.rinkong.service.Moneda.enCordobas(r.tarifaPromedio()) + " por noche vendida");
         lblCancelacion.setText(Math.round(r.tasaCancelacion() * 100) + " %");
 
         // Ingresos por mes

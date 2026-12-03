@@ -35,6 +35,8 @@ public class LoginController {
     @FXML
     private VBox tarjeta;
     @FXML
+    private Label lblHotel;
+    @FXML
     private TextField txtUsuario;
     @FXML
     private PasswordField txtContrasena;
@@ -54,6 +56,13 @@ public class LoginController {
 
     @FXML
     public void initialize() {
+        // Nombre del hotel configurado (si la base todavía no responde, queda "Rinkong")
+        try {
+            lblHotel.setText(ni.edu.uam.rinkong.service.ConfiguracionService.actual().getNombreHotel());
+        } catch (RuntimeException ignorada) {
+            // Se deja el nombre por defecto
+        }
+
         // "Mostrar contraseña": el campo de texto visible comparte el texto con el PasswordField
         txtContrasenaVisible.textProperty().bindBidirectional(txtContrasena.textProperty());
         chkMostrar.selectedProperty().addListener((obs, antes, mostrar) -> {

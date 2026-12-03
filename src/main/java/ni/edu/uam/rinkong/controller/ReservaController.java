@@ -8,6 +8,10 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import ni.edu.uam.rinkong.componentes.BuscadorTabla;
 import ni.edu.uam.rinkong.componentes.ComboBuscable;
+import ni.edu.uam.rinkong.model.Configuracion;
+import ni.edu.uam.rinkong.service.ConfiguracionService;
+import ni.edu.uam.rinkong.service.CuentaService;
+import ni.edu.uam.rinkong.service.Moneda;
 import ni.edu.uam.rinkong.componentes.Dialogos;
 import ni.edu.uam.rinkong.componentes.ExportadorCsv;
 import ni.edu.uam.rinkong.componentes.Insignias;
@@ -77,6 +81,8 @@ public class ReservaController {
     @FXML
     private Label lblEstadia;
     @FXML
+    private Button btnCuenta;
+    @FXML
     private Button btnLimpiar;
     @FXML
     private Label lblMensaje;
@@ -132,8 +138,8 @@ public class ReservaController {
                         formatear(datos.getValue().getSalida())));
 
         // Horas habituales del hotel; se pueden cambiar en cada reserva
-        hrEntrada.setHora(Reserva.HORA_ENTRADA_PREDETERMINADA);
-        hrSalida.setHora(Reserva.HORA_SALIDA_PREDETERMINADA);
+        hrEntrada.setHora(ConfiguracionService.actual().getHoraCheckIn());
+        hrSalida.setHora(ConfiguracionService.actual().getHoraCheckOut());
 
         colEstado.setCellValueFactory(
                 new PropertyValueFactory<>("estado"));
@@ -199,12 +205,11 @@ public class ReservaController {
         long noches = ChronoUnit.DAYS.between(entrada, salida);
         BigDecimal precio = habitacion.getPrecioNoche();
         BigDecimal subtotal = precio.multiply(BigDecimal.valueOf(noches));
-        String base = "Hab. " + habitacion.getNumero() + " · " + noches + " noche(s) × $" + precio
-                + " = $" + subtotal.setScale(2, RoundingMode.HALF_UP);
+        String base = "Hab. " + habitacion.getNumero() + " · " + noches + " noche(s) × " + Moneda.usd(precio)
+                + " = " + Moneda.usd(subtotal.setScale(2, RoundingMode.HALF_UP));
 
         if (ofertaService == null) {
-            lblCuenta.setText(base + "\nTOTAL A PAGAR: $" + subtotal.setScale(2, RoundingMode.HALF_UP)
-                    + "\n(Ofertas no disponibles)");
+            lblCuenta.setText(base + "\n" + estimado(subtotal) + "\n(Ofertas no disponibles)");
             return;
         }
 
@@ -222,8 +227,7 @@ public class ReservaController {
             if (miConsulta != consultaActual) return;   // ya cambiaron los datos
             Optional<Oferta> oferta = tarea.getValue();
             if (oferta.isEmpty()) {
-                lblCuenta.setText(base + "\nSin ofertas para estas fechas"
-                        + "\nTOTAL A PAGAR: $" + subtotal.setScale(2, RoundingMode.HALF_UP));
+                lblCuenta.setText(base + "\nSin ofertas para estas fechas\n" + estimado(subtotal));
                 return;
             }
             Oferta o = oferta.get();
@@ -232,19 +236,29 @@ public class ReservaController {
                     .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
             BigDecimal total = subtotal.subtract(descuento).setScale(2, RoundingMode.HALF_UP);
             lblCuenta.setText(base
-                    + "\nOferta \"" + o.titulo() + "\" (-" + o.descuento() + "%): -$" + descuento
-                    + "\nTOTAL A PAGAR: $" + total);
+                    + "\nOferta \"" + o.titulo() + "\" (-" + o.descuento() + "%): -" + Moneda.usd(descuento)
+                    + "\n" + estimado(total));
         });
         tarea.setOnFailed(e -> {
             if (miConsulta != consultaActual) return;
-            lblCuenta.setText(base + "\nNo se pudieron consultar las ofertas"
-                    + "\nTOTAL A PAGAR: $" + subtotal.setScale(2, RoundingMode.HALF_UP));
+            lblCuenta.setText(base + "\nNo se pudieron consultar las ofertas\n" + estimado(subtotal));
         });
 
         // Ejecuta la consulta web en un hilo independiente
         Thread hilo = new Thread(tarea, "supabase-cuenta");
         hilo.setDaemon(true);
         hilo.start();
+    }
+
+    // Total estimado con impuestos (IVA sobre todo, INTUR sobre el hospedaje) en US$ y C$
+    private static String estimado(BigDecimal hospedaje) {
+        Configuracion c = ConfiguracionService.actual();
+        BigDecimal impuestos = hospedaje.multiply(c.getIva().add(c.getImpuestoTurismo()))
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        BigDecimal total = hospedaje.add(impuestos).setScale(2, RoundingMode.HALF_UP);
+        return "+ IVA " + c.getIva().stripTrailingZeros().toPlainString() + "% e INTUR "
+                + c.getImpuestoTurismo().stripTrailingZeros().toPlainString() + "%: " + Moneda.usd(impuestos)
+                + "\nTOTAL ESTIMADO: " + Moneda.ambos(total);
     }
 
     // Define cómo se muestran (y se buscan) las habitaciones y los huéspedes en las listas
@@ -366,6 +380,13 @@ public class ReservaController {
             if (!Reserva.CONFIRMADA.equals(seleccionada.getEstado())) {
                 throw new IllegalArgumentException("Solo se puede hacer check-in de reservas confirmadas");
             }
+            String limpieza = seleccionada.getHabitacion().getEstadoLimpieza();
+            if (limpieza != null && !Habitacion.LIMPIA.equals(limpieza) && !Dialogos.confirmar(tablaReservas,
+                    "La habitación " + seleccionada.getHabitacion().getNumero() + " está marcada como \"" + limpieza + "\"",
+                    "Lo normal es esperar a que limpieza la termine. ¿Desea hacer el check-in de todos modos?",
+                    "Continuar", false)) {
+                return;
+            }
             if (!Dialogos.confirmar(tablaReservas,
                     "¿Registrar la llegada de " + seleccionada.getHuesped().getNombre() + "?",
                     describir(seleccionada) + "\n\nSe guardará la hora actual como hora real de llegada.",
@@ -398,9 +419,35 @@ public class ReservaController {
                         "Solo se pueden finalizar reservas confirmadas o en curso");
             }
 
-            if (!Dialogos.confirmar(tablaReservas,
+            // Si la cuenta tiene saldo, se ofrece cobrar antes de hacer el check-out
+            CuentaService.Cuenta cuenta = null;
+            try {
+                cuenta = new CuentaService().cuenta(seleccionada.getIdReserva());
+            } catch (RuntimeException ignorada) {
+                // Sin tablas de cuenta (migración pendiente): se hace el check-out normal
+            }
+            if (cuenta != null && cuenta.saldo().compareTo(new BigDecimal("0.01")) >= 0) {
+                ButtonType cobrar = new ButtonType("Abrir cuenta y cobrar", ButtonBar.ButtonData.OK_DONE);
+                ButtonType igual = new ButtonType("Check-out con saldo", ButtonBar.ButtonData.OTHER);
+                ButtonType volver = new ButtonType("Volver", ButtonBar.ButtonData.CANCEL_CLOSE);
+                Alert aviso = new Alert(Alert.AlertType.WARNING,
+                        "La cuenta tiene un saldo pendiente de " + Moneda.ambos(cuenta.saldo())
+                                + ".\n\nLo recomendable es cobrar antes de que el huésped se retire.", cobrar, igual, volver);
+                aviso.setTitle("Saldo pendiente");
+                aviso.setHeaderText("Saldo pendiente: " + Moneda.usd(cuenta.saldo()));
+                aviso.initOwner(tablaReservas.getScene().getWindow());
+                var respuesta = aviso.showAndWait().orElse(volver);
+                if (respuesta == cobrar) {
+                    Cuenta();
+                    return;
+                }
+                if (respuesta != igual) {
+                    return;
+                }
+            } else if (!Dialogos.confirmar(tablaReservas,
                     "¿Hacer el check-out de la reserva #" + seleccionada.getIdReserva() + "?",
-                    describir(seleccionada) + "\n\nLa reserva quedará como Finalizada.",
+                    describir(seleccionada) + "\n\nLa reserva quedará como Finalizada y la habitación pasará a limpieza."
+                            + (cuenta != null ? "\nCuenta pagada: " + Moneda.usd(cuenta.total()) : ""),
                     "Hacer check-out", false)) {
                 return;
             }
@@ -409,7 +456,7 @@ public class ReservaController {
 
             limpiarFormulario();
             cargarDatos();
-            mostrarMensaje("Reserva finalizada correctamente");
+            mostrarMensaje("Check-out registrado: la habitación pasó a limpieza");
 
         } catch (RuntimeException e) {
             mostrarError(e);
@@ -487,8 +534,8 @@ public class ReservaController {
 
         dpFechaEntrada.setValue(null);
         dpFechaSalida.setValue(null);
-        hrEntrada.setHora(Reserva.HORA_ENTRADA_PREDETERMINADA);
-        hrSalida.setHora(Reserva.HORA_SALIDA_PREDETERMINADA);
+        hrEntrada.setHora(ConfiguracionService.actual().getHoraCheckIn());
+        hrSalida.setHora(ConfiguracionService.actual().getHoraCheckOut());
 
         cmbEstado.setValue("Confirmada");
         actualizarBotones(null);
@@ -524,6 +571,7 @@ public class ReservaController {
         btnFinalizar.setDisable(r != null && !activa);
         btnCancelar.setDisable(r != null && !confirmada);
         btnActualizar.setDisable(r != null && !confirmada);
+        btnCuenta.setDisable(r == null);
 
         if (r == null) {
             lblEstadia.setText("");
@@ -588,6 +636,24 @@ public class ReservaController {
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
+    }
+
+    /** Abre la cuenta (cargos, impuestos y pagos) de la reserva seleccionada. */
+    @FXML
+    public void Cuenta() {
+        if (seleccionada == null) {
+            mostrarError(new IllegalArgumentException("Seleccione una reserva"));
+            return;
+        }
+        Long id = seleccionada.getIdReserva();
+        try {
+            CuentaController.abrir(tablaReservas.getScene().getWindow(), id, () -> {
+                cargarDatos();
+                seleccionarReserva(id);
+            });
+        } catch (RuntimeException e) {
+            mostrarError(e);
+        }
     }
 
     // Exporta lo que muestra la tabla a un archivo CSV para Excel
